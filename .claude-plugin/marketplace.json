@@ -1,0 +1,11 @@
+{
+  "name": "hw-kit",
+  "owner": { "name": "hw-kit" },
+  "plugins": [
+    {
+      "name": "slang-lsp",
+      "source": "./plugins/slang-lsp",
+      "description": "SystemVerilog code intelligence for Claude Code via slang-server"
+    }
+  ]
+}

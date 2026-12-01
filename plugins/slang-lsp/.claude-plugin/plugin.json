@@ -1,0 +1,5 @@
+{
+  "name": "slang-lsp",
+  "version": "1.0.0",
+  "description": "SystemVerilog/Verilog language server (slang-server): diagnostics, definition, references, hover, symbols"
+}

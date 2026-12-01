@@ -1,0 +1,111 @@
+# Architecture / Micro-architecture Spec template
+
+Use §A for a system or subsystem, §B for each block. Delete sections that
+genuinely do not apply and write "N/A — <reason>" rather than leaving them empty.
+
+---
+
+## §A — Architecture specification: `<subsystem>`
+
+| Rev | Date | Author | Change |
+|---|---|---|---|
+| 0.1 | DD/MM/YYYY | | Initial draft |
+
+### A.1 Overview
+Purpose, context in the SoC/FPGA, key features (bullets), non-goals.
+
+### A.2 Requirements
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| REQ-SUB-001 | The subsystem shall sustain 25.6 GB/s read bandwidth at 800 MHz. | PRD §3 | Must |
+
+### A.3 Block diagram
+```mermaid
+flowchart LR
+  host[Host IF<br/>AXI4 128b] --> xbar[Crossbar]
+  xbar --> blkA[Block A]
+  xbar --> blkB[Block B]
+  blkA --> mem[(SRAM 64 KiB)]
+```
+
+### A.4 Partitioning
+| Block | Function | Clock domain | Est. area | Owner |
+|---|---|---|---|---|
+
+### A.5 Data flow and performance
+Main flows, bandwidth/latency budget per stage, bottleneck analysis,
+buffering (with the depth calculation shown).
+
+### A.6 Clocks, resets, power
+Domain table (name, frequency, source, relationship). CDC list. Reset tree and
+sequencing. Power domains / gating / retention.
+
+### A.7 Programming model
+Register blocks, interrupts, DMA descriptors, boot/initialisation sequence.
+
+### A.8 Debug, DFT, safety, security
+Debug visibility, scan/MBIST assumptions, ECC/parity, safety mechanisms, access control.
+
+### A.9 Open questions
+| # | Question | Owner | Due | Resolution |
+|---|---|---|---|---|
+
+---
+
+## §B — Micro-architecture specification: `<block>`
+
+With the addressable layout (hw-spec-docs SKILL), B.1–B.6 and B.8–B.11 for the
+whole block go in `mas/overview.md`, and each submodule gets its own
+`mas/<sub>.md` with: Behaviour, FSM, Timing/latency, Error handling, and a
+mandatory `## Ports` table (exact names, directions, widths, package types).
+
+| Rev | Date | Author | Change |
+|---|---|---|---|
+
+### B.1 Overview
+One paragraph. Upstream spec reference and the REQ IDs this block owns.
+
+### B.2 Parameters
+| Name | Default | Legal range | Description |
+|---|---|---|---|
+| DATA_W | 32 | 8–512, multiple of 8 | Stream data width |
+
+### B.3 Interfaces
+For each interface:
+
+| Signal | Dir | Width | Domain | Reset | Description |
+|---|---|---|---|---|---|
+| s_valid | in | 1 | clk | – | Input data valid |
+
+Protocol: name/version (e.g. AXI4-Stream), deviations, back-pressure rules,
+error signalling. Timing diagram (WaveDrom).
+
+### B.4 Micro-architecture
+- Block diagram of internal structure (Mermaid or ASCII).
+- Pipeline: stage-by-stage table (stage, operation, registers, timing-critical?).
+- Storage: memories/FIFOs with depth justification.
+- FSMs: `stateDiagram-v2` with every transition labelled by its condition.
+- Arbitration / ordering / hazard handling.
+
+### B.5 Performance
+Latency (min/typ/max cycles), throughput, conditions under which it degrades.
+
+### B.6 Clocks and resets
+Domains used, every CDC crossing with scheme (see rtl-design `cdc-reset.md`),
+reset values of all architecturally visible state.
+
+### B.7 Registers
+Link to register map; list fields this block implements and side effects.
+
+### B.8 Error handling
+Every error condition: detection, reporting (status/interrupt), recovery.
+
+### B.9 Verification considerations
+Hard-to-reach corners, recommended assertions, what formal should prove.
+
+### B.10 Implementation notes
+Timing-critical paths, expected area/flop count, synthesis/FPGA constraints, DFT notes.
+
+### B.11 Open questions
+| # | Question | Owner | Due | Resolution |
+|---|---|---|---|---|

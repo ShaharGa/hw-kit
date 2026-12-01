@@ -1,0 +1,18 @@
+# RTL review checklist
+- [ ] Matches the MAS; deviations documented.
+- [ ] Lint clean (Verilator `-Wall`, Verible, or SpyGlass / VC SpyGlass `lint_rtl`) or waivers justified.
+- [ ] No latches, no combinational loops, no multi-driven nets (synth report).
+- [ ] Expressions have at most 4 operators; long terms are named intermediate signals (coverage-friendly). No constant shifts or constant masks — wiring is a concatenation or part-select.
+- [ ] `always_ff`/`always_comb` discipline; defaults in every `always_comb`; `default` in every `case`.
+- [ ] Reset: control state reset, datapath not reset unnecessarily, reset values match spec.
+- [ ] Every CDC through a named synchronizer; multi-bit crossings use FIFO/gray/handshake; no reconvergence.
+- [ ] valid/ready rules: valid independent of ready; data held while stalled.
+- [ ] FSM: illegal states recover; no dead/unreachable states.
+- [ ] Parameters: legal ranges checked at elaboration; widths derived, no magic numbers.
+- [ ] `rtl_style_check.py` clean (body order; one signal per always_ff; no one-line conditionals; declarations; `logic`; packages).
+- [ ] Assertions only through `assert_defines.svh` macros; each block asserts its own guarantees and covers key scenarios.
+- [ ] All signal declarations in one block at the top; one declaration per line; `logic` only (no `wire`/`reg`); multi-meaning vectors are structs; all types in a package.
+- [ ] No `generate` where `always_comb` would do.
+- [ ] Arithmetic: widths of intermediate results, signed/unsigned mixing, overflow intended?
+- [ ] Timing: long combinational paths, high-fan-out nets, memories inferred as intended.
+- [ ] SVA for interface rules present.

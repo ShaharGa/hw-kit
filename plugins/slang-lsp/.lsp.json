@@ -1,0 +1,12 @@
+{
+  "slang-server": {
+    "command": "slang-server",
+    "extensionToLanguage": {
+      ".sv": "systemverilog",
+      ".svh": "systemverilog",
+      ".v": "verilog",
+      ".vh": "verilog"
+    },
+    "startupTimeout": 60000
+  }
+}

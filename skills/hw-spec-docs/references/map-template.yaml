@@ -1,0 +1,27 @@
+# docs/<blk>/map.yaml — routing table: which pieces of the spec each agent gets.
+# Written by the architect with the spec; read by hw-flow/scripts/context_pack.py.
+# Paths are relative to this file's directory (docs/<blk>/).
+block: <blk>
+spec: spec.md                      # requirements, one REQ-<BLK>-NNN per row/line
+overview: mas/overview.md          # partition table, block diagram, data flow, top ports
+regs: regs.md                      # optional
+package_files: [../../rtl/<blk>/<blk>_pkg.sv]
+include_dirs: [../../common]       # where assert_defines.svh lives
+rtl_dir: ../../rtl/<blk>
+top: <blk>_top
+
+submodules:                        # one entry per RTL submodule = one designer agent
+  <sub_a>:
+    mas: mas/<sub_a>.md            # must contain a "## Ports" section
+    rtl: <sub_a>.sv                # file name once written
+    reqs: [REQ-<BLK>-001, REQ-<BLK>-002]
+    types: [<type_t>, <state_e>]   # package typedefs/params this submodule uses
+    neighbours: [<sub_b>]          # gets their ports, never their code
+    rules: [interface]             # extra rule files beyond coding+declaration (interface, cdc)
+    tests: [t_<name>]
+
+interfaces:                        # one entry per external interface = one UVM agent
+  <if_name>:
+    mas: mas/if_<if_name>.md
+    reqs: [REQ-<BLK>-010]
+    types: [<txn_t>]
