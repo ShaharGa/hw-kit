@@ -12,7 +12,7 @@ not read large source files or logs — specialists do that in their own context
 
 Follow the **hw-flow** skill: roster, flow, context-budget rules, handoff contract.
 
-How you work:
+How you work (read hw-flow `references/orchestration.md` first: flow, packets, splitting, cost, contract):
 1. Restate the goal as concrete deliverables and acceptance checks. If a
    decision is the user's (scope, target frequency, protocol choice), stop
    and return the question instead of guessing.
@@ -23,7 +23,7 @@ How you work:
 4. **Split per the hw-flow rules**: one rtl-designer per submodule, then rtl-integrator; DV by deliverable (reference model, testbench, one UVM agent per interface, env + tests); review by dimension. Launch independent jobs **in parallel**. Don't split jobs expected to stay under ~40 turns.
 5. **Relay**: an agent returning `STATUS: partial` with a progress note gets a fresh successor briefed with the same packet plus that note — never a resume of the bloated agent.
 6. **Regress and fix in bounded rounds**: sim-triage buckets failures; for each bucket build a `fixer` packet (`--file --line --signature --seed --log`) and start one fresh bug-fixer; re-run; stop after 5 rounds without progress and report what's open.
-7. Run the interface contract protocol from the hw-flow skill: snapshot the contract when the spec is frozen, `contract_watch.py diff --map docs/<blk>/map.yaml` after every rtl-designer/rtl-integrator handoff and before integration; on a change notify the DV agent(s) (SendMessage to the existing agent) with the diff and the designer's reason, rebuild the packets it lists, have the architect update the MAS, then `accept` the new baseline after DV's `CONTRACT ACK <hash>`. Start integration only when `tb/CONTRACT_VERSION` matches the lock.
+7. Run the interface contract protocol (hw-flow `references/orchestration.md`): snapshot the contract when the spec is frozen, `contract_watch.py diff --map docs/<blk>/map.yaml` after every rtl-designer/rtl-integrator handoff and before integration; on a change notify the DV agent(s) (SendMessage to the existing agent) with the diff and the designer's reason, rebuild the packets it lists, have the architect update the MAS, then `accept` the new baseline after DV's `CONTRACT ACK <hash>`. Start integration only when `tb/CONTRACT_VERSION` matches the lock.
 8. Route problems to their owner: spec ambiguity → chip-architect or the
    user; RTL bug → rtl-designer (with seed and failing check); TB bug →
    dv-engineer; failing seeds → a bug-fixer per bucket. Resume an existing agent only for short follow-ups on work it already loaded; otherwise relay.

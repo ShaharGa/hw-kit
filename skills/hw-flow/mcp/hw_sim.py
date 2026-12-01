@@ -23,8 +23,15 @@ call's content plus one more text block, the wait() digest of those jobs (for `w
 result is exactly the plain one). tasks/get, tasks/result (blocks), tasks/list, tasks/cancel
 (also cancels the task's jobs; a cancelled `wait` task just stops waiting) and
 notifications/tasks/status on every status change. Tasks are rows in the same database, bound
-to this server process (= its one stdio client), kept until their ttl. Other protocol versions
+to this server process (= its one stdio client), kept until their ttl. Older protocol versions
 never see any of it: no capability, no execution field, `task` ignored as the spec requires.
+At 2026-07-28 (no initialize; tasks are the io.modelcontextprotocol/tasks extension, SEP-2663):
+server/discover advertises capabilities.extensions["io.modelcontextprotocol/tasks"] = {}, and a
+tools/call of build / run / regress / wait whose params._meta clientCapabilities declares the
+extension is answered with CreateTaskResult (resultType "task"); a build cache hit is answered
+directly. Then tasks/get (DetailedTask with `result` once completed), tasks/update (ack, no input
+is ever needed) and tasks/cancel (ack; cancels the jobs). No notifications/tasks: clients poll.
+A request without the declaration is served exactly as a plain call.
 SDK hook: one Server.middleware (`_tasks_mw`). An Extension cannot do it: its tools/call
 interceptor's return is sieved as a CallToolResult (a CreateTaskResult fails that), it cannot
 touch the initialize capabilities or the tools/list entries, and it would advertise a bogus
@@ -592,15 +599,27 @@ async def _send_status(session, r):
         pass
 
 
-def _task_worker(tid, name, args, loop, session):
-    """Run one task in its own thread: the tool itself, then (build/run/regress) its jobs."""
+def _task_worker(tid, name, args, loop, session, version=TASK_VERSION, first=None):
+    """Run one task in its own thread: the tool itself, then (build/run/regress) its jobs.
+    version: wire revision of the stored result. first: a Future on `loop` resolved with
+    (plain result, queued job ids) as soon as the tool returns, or None if it raised."""
     jobs = []
     _task_jobs.set(jobs)                 # _submit records the job ids this call queues
     _task_id.set(tid)
+    modern = version != TASK_VERSION
     try:
-        res = asyncio.run(mcp.call_tool(name, args))    # same conversion as a plain tools/call
-        d = _methods.serialize_server_result("tools/call", TASK_VERSION,
-                                             res.model_dump(by_alias=True, mode="json", exclude_none=True))
+        try:
+            res = asyncio.run(mcp.call_tool(name, args))    # same conversion as a plain tools/call
+            d = res.model_dump(by_alias=True, mode="json", exclude_none=True)
+            if modern:
+                d["resultType"] = "complete"
+            d = _methods.serialize_server_result("tools/call", version, d)
+        except BaseException:
+            if first is not None:
+                loop.call_soon_threadsafe(first.set_result, None)
+            raise
+        if first is not None:
+            loop.call_soon_threadsafe(first.set_result, (json.loads(json.dumps(d)), list(jobs)))
         if jobs and not d.get("isError"):
             ids = " ".join(map(str, jobs))
             with _dbc() as c:
@@ -610,19 +629,22 @@ def _task_worker(tid, name, args, loop, session):
             d["content"].append({"type": "text", "text": wait(ids, 10 ** 9)})
             if "result" in (d.get("structuredContent") or {}):      # keep it equal to the text
                 d["structuredContent"]["result"] = "\n".join(c["text"] for c in d["content"])
-        out, st = {"result": d}, "failed" if d.get("isError") else "completed"
+        # 2026: a tool result with isError is still "completed"; "failed" is for JSON-RPC errors only
+        out, st = {"result": d}, "failed" if d.get("isError") and not modern else "completed"
         msg = (d["content"][-1].get("text") or "").split("\n", 1)[0][:200] if d["content"] else ""
     except MCPError as e:                # JSON-RPC error: tasks/result must return it as is
         out, st, msg = {"error": e.error.model_dump(mode="json", exclude_none=True)}, "failed", e.message
     except Exception as e:               # what the plain path turns a tool exception into
-        out, st, msg = {"result": {"content": [{"type": "text", "text": str(e)}], "isError": True}}, "failed", str(e)
+        d = {"content": [{"type": "text", "text": str(e)}], "isError": True}
+        out, st, msg = {"result": {**d, "resultType": "complete"} if modern else d}, \
+            "completed" if modern else "failed", str(e)
     with _dbc() as c:                    # a cancelled task stays cancelled (spec)
         n = c.execute("UPDATE tasks SET status=?, message=?, result=?, t_updated=? WHERE id=? AND status='working'",
                       (st, msg[:200], json.dumps(out), time.time(), tid)).rowcount
         r = c.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
     with _cv:
         _cv.notify_all()                 # wakes tasks/result
-    if n and r:
+    if n and r and session is not None:  # 2026: no notifications (polling via tasks/get)
         with contextlib.suppress(RuntimeError):         # loop gone: client disconnected
             asyncio.run_coroutine_threadsafe(_send_status(session, r), loop)
 
@@ -638,14 +660,107 @@ def _task_wait(tid):
             _cv.wait(60.0)
 
 
+# ---------------------------------------------------------------- MCP tasks extension (2026-07-28, SEP-2663)
+EXT = "io.modelcontextprotocol/tasks"
+EXT_VERSIONS = ("2026-07-28",)          # core tasks were removed here; the extension replaces them
+CLIENT_CAPS = "io.modelcontextprotocol/clientCapabilities"
+SERVER_INFO = "io.modelcontextprotocol/serverInfo"
+MISSING_CAPABILITY = -32021
+
+
+def _declares(p):
+    """Whether this request's own _meta declares the tasks extension (the 2026 per-request capability)."""
+    caps = (p.get("_meta") or {}).get(CLIENT_CAPS) if isinstance(p.get("_meta"), dict) else None
+    ext = caps.get("extensions") if isinstance(caps, dict) else None
+    return isinstance(ext, dict) and EXT in ext
+
+
+def _ext_task(r, detailed=False):
+    """Task (CreateTaskResult body) or, detailed, DetailedTask: + result / error by status."""
+    d = {"taskId": r["id"], "status": r["status"], "createdAt": _iso(r["t_created"]),
+         "lastUpdatedAt": _iso(r["t_updated"]), "ttlMs": r["ttl_ms"], "pollIntervalMs": POLL_MS}
+    if r["message"]:
+        d["statusMessage"] = r["message"]
+    out = json.loads(r["result"]) if detailed and r["result"] else {}
+    if r["status"] == "completed" and "result" in out:
+        d["result"] = out["result"]
+    elif r["status"] == "failed":
+        d["error"] = out.get("error") or {"code": INTERNAL_ERROR, "message": r["message"] or "failed"}
+    return d
+
+
+def _stamped(d):
+    """A short-circuited 2026 result owns its envelope: add the serverInfo _meta stamp the SDK adds."""
+    with contextlib.suppress(Exception):
+        d.setdefault("_meta", {})[SERVER_INFO] = mcp._lowlevel_server.server_info_stamp
+    return d
+
+
+async def _tasks_ext(ctx, call_next):
+    """2026-07-28: advertise the extension on server/discover; for a request that declares it,
+    answer build/run/regress/wait tools/call with a CreateTaskResult (a build cache hit is answered
+    directly) and serve tasks/get, tasks/update, tasks/cancel. Everything else passes through."""
+    m, p = ctx.method, ctx.params or {}
+    if m == "server/discover":           # the SDK's own answer, plus the extension
+        r = await call_next(ctx)
+        if isinstance(r, dict):
+            r.setdefault("capabilities", {}).setdefault("extensions", {})[EXT] = {}
+        return r
+    if m in ("tasks/get", "tasks/update", "tasks/cancel"):
+        if not _declares(p):
+            raise MCPError(code=MISSING_CAPABILITY, message=f"request does not declare the {EXT} extension capability")
+        tid = p.get("taskId")
+        if not isinstance(tid, str):
+            raise MCPError(code=INVALID_PARAMS, message="taskId (string) required")
+        with _dbc() as c:
+            r = _task_get(c, tid)        # -32602 when unknown or expired
+            if m == "tasks/cancel" and c.execute(
+                    "UPDATE tasks SET status='cancelled', message='cancelled by client', t_updated=? "
+                    "WHERE id=? AND status='working'", (time.time(), tid)).rowcount:
+                _cancelled.add(tid)
+                if r["jobs"]:
+                    cancel(r["jobs"])    # SIGTERM to these jobs' process groups only
+                with _cv:
+                    _cv.notify_all()     # a `wait` task returns at once
+        if m == "tasks/get":
+            return _stamped({"resultType": "complete", **_ext_task(r, detailed=True)})
+        if m == "tasks/update" and not isinstance(p.get("inputResponses"), dict):
+            raise MCPError(code=INVALID_PARAMS, message="inputResponses (object) required")
+        return _stamped({"resultType": "complete"})     # update: hw-sim never asks for input
+    if m == "tools/call" and p.get("name") in TASK_TOOLS and isinstance(p.get("arguments") or {}, dict) \
+            and _declares(p):
+        name, args = p["name"], p.get("arguments") or {}
+        tid, now, loop = secrets.token_urlsafe(16), time.time(), asyncio.get_running_loop()
+        with _dbc() as c:                # durable before CreateTaskResult goes out
+            c.execute("INSERT INTO tasks(id,owner,tool,args,status,t_created,t_updated,ttl_ms) "
+                      "VALUES(?,?,?,?,'working',?,?,?)", (tid, _OWNER, name, json.dumps(args), now, now, TASK_TTL_MS[0]))
+            r = c.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
+        first = loop.create_future() if name == "build" else None
+        threading.Thread(target=_task_worker, daemon=True,
+                         args=(tid, name, args, loop, None, ctx.protocol_version, first)).start()
+        if first is not None and (got := await first) is not None and not got[1]:
+            with _dbc() as c:            # cache hit (or a build that queued nothing): plain answer
+                c.execute("DELETE FROM tasks WHERE id=?", (tid,))
+            return _stamped(got[0])
+        return _stamped({"resultType": "task", **_ext_task(r)})
+    return await call_next(ctx)
+
+
 async def _tasks_mw(ctx, call_next):
     """Server.middleware: everything MCP Tasks needs; any other request passes through as is."""
     m, p = ctx.method, ctx.params or {}
+    if os.environ.get("HW_SIM_TRACE") or os.path.exists(os.path.join(STATE, "trace.on")):  # diagnostics
+        with open(os.path.join(STATE, "trace.log"), "a") as f:
+            f.write(json.dumps({"t": time.time(), "pid": os.getpid(), "method": m,
+                                "version": getattr(ctx, "protocol_version", None),
+                                "params": {k: v for k, v in p.items() if k != "arguments"}}, default=str) + "\n")
     if m == "initialize":
         r = await call_next(ctx)
         if isinstance(r, dict) and r.get("protocolVersion") == TASK_VERSION:
             r["capabilities"]["tasks"] = {"list": {}, "cancel": {}, "requests": {"tools": {"call": {}}}}
         return r
+    if ctx.protocol_version in EXT_VERSIONS:
+        return await _tasks_ext(ctx, call_next)
     if ctx.protocol_version != TASK_VERSION:
         return await call_next(ctx)      # older peers: `task` is ignored by params validation
     if m == "tools/list":
@@ -719,7 +834,7 @@ async def _tasks_mw(ctx, call_next):
 try:                                    # mcp >= 2 with 2025-11-25 types: serve tasks
     import anyio
     from mcp.shared.exceptions import MCPError
-    from mcp_types import INVALID_PARAMS, METHOD_NOT_FOUND, TaskStatusNotification
+    from mcp_types import INTERNAL_ERROR, INVALID_PARAMS, METHOD_NOT_FOUND, TaskStatusNotification
     from mcp_types import methods as _methods
     mcp.middleware.append(_tasks_mw)
 except (ImportError, AttributeError):   # mcp 1.x: plain tools only
