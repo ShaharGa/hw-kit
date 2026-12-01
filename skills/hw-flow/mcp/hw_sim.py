@@ -15,14 +15,36 @@ Every agent submits builds and runs here instead of starting them itself. The se
 
 Tools: build, run, regress, wait, results, status, cancel, history, flaky, compare, cost_report.
 Simulator-neutral: the caller gives the command (verilator, simctl.py, vcs...).
+
+MCP Tasks (spec 2025-11-25, mcp >= 2 only): build / run / regress / wait accept the `task` param
+(execution.taskSupport "optional"). The call returns CreateTaskResult at once; the task stays
+"working" until the tool AND every job it queued finish, and tasks/result then returns the plain
+call's content plus one more text block, the wait() digest of those jobs (for `wait` itself the
+result is exactly the plain one). tasks/get, tasks/result (blocks), tasks/list, tasks/cancel
+(also cancels the task's jobs; a cancelled `wait` task just stops waiting) and
+notifications/tasks/status on every status change. Tasks are rows in the same database, bound
+to this server process (= its one stdio client), kept until their ttl. Other protocol versions
+never see any of it: no capability, no execution field, `task` ignored as the spec requires.
+SDK hook: one Server.middleware (`_tasks_mw`). An Extension cannot do it: its tools/call
+interceptor's return is sieved as a CallToolResult (a CreateTaskResult fails that), it cannot
+touch the initialize capabilities or the tools/list entries, and it would advertise a bogus
+`capabilities.extensions` entry. Lowlevel add_request_handler would need MCPServer's private
+`_lowlevel_server`, and still not reach initialize / tools/list. Middleware sees the wire form of
+every request and may short-circuit with its own result, so the whole feature lives in one place
+and a request without `task` goes straight to call_next, unchanged.
 Run: python3 hw_sim.py   (stdio; needs `pip install mcp`, mcp 1.x or 2.x)
 State: $HW_SIM_STATE (default ~/.cache/hw-sim)/hw_sim.db, logs of builds in logs/.
 """
+import asyncio
 import contextlib
+import contextvars
+import datetime
 import glob
 import hashlib
+import json
 import os
 import re
+import secrets
 import shlex
 import signal
 import sqlite3
@@ -50,6 +72,9 @@ sys.dont_write_bytecode = True
 mcp = _Server("hw-sim")
 _cv = threading.Condition()     # notified on submit and on every completion in this process
 _procs = {}                     # job id -> Popen (jobs started by this process)
+_task_jobs = contextvars.ContextVar("task_jobs", default=None)  # list _submit records job ids in
+_task_id = contextvars.ContextVar("task_id", default=None)      # MCP task this call runs as
+_cancelled = set()              # MCP task ids cancelled in this process (wait() checks it)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (
@@ -61,6 +86,10 @@ CREATE INDEX IF NOT EXISTS jobs_state ON jobs(state);
 CREATE INDEX IF NOT EXISTS jobs_key ON jobs(key, state);
 CREATE INDEX IF NOT EXISTS jobs_test ON jobs(block, test, seed);
 CREATE TABLE IF NOT EXISTS stamps (out TEXT PRIMARY KEY, digest TEXT, t REAL);
+CREATE TABLE IF NOT EXISTS tasks (
+  id TEXT PRIMARY KEY, owner TEXT, tool TEXT, args TEXT, jobs TEXT, status TEXT, message TEXT,
+  result TEXT, t_created REAL, t_updated REAL, ttl_ms INTEGER);
+CREATE INDEX IF NOT EXISTS tasks_owner ON tasks(owner);
 """
 
 
@@ -201,6 +230,8 @@ def _submit(kind, name, cmd, cwd, log, **extra):
              extra.get("seed"), cmd, cwd, log, extra.get("out"), extra.get("digest"),
              _estimate(c, kind, f"{kind}:{name}"), time.time()))
         jid = cur.lastrowid
+    if (rec := _task_jobs.get()) is not None:      # running as an MCP task: it ends with its jobs
+        rec.append(jid)
     with _cv:
         _cv.notify_all()
     return jid
@@ -388,6 +419,8 @@ def wait(ids: str, timeout_s: int = 3600) -> str:
         left = t_end - time.time()
         if left <= 0:
             return f"timeout: {pending} still pending\n" + status()
+        if _task_id.get() in _cancelled:     # this wait is an MCP task the client cancelled
+            return f"cancelled: {pending} still pending"
         with _cv:
             _cv.wait(min(left, 10.0))       # completion here notifies at once; 10 s for other servers
 
@@ -510,6 +543,178 @@ def cost_report(since_hours: float = 24.0) -> str:
             for r in rows]
     return "\n".join(out)
 
+
+# ---------------------------------------------------------------- MCP tasks (spec 2025-11-25)
+TASK_VERSION = "2025-11-25"             # tasks exist in this revision only (2026 moved them out)
+TASK_TOOLS = ("build", "run", "regress", "wait")
+TASK_TTL_MS = (24 * 3600_000, 7 * 24 * 3600_000)   # default and maximum retention
+POLL_MS = 2000
+PAGE = 50
+RELATED = "io.modelcontextprotocol/related-task"
+TERMINAL = ("completed", "failed", "cancelled")
+_OWNER = secrets.token_hex(8)           # tasks belong to this process = its one stdio client
+
+
+def _iso(t):
+    return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).isoformat(timespec="milliseconds")[:-6] + "Z"
+
+
+def _task_wire(r):
+    d = {"taskId": r["id"], "status": r["status"], "createdAt": _iso(r["t_created"]),
+         "lastUpdatedAt": _iso(r["t_updated"]), "ttl": r["ttl_ms"], "pollInterval": POLL_MS}
+    if r["message"]:
+        d["statusMessage"] = r["message"]
+    return d
+
+
+def _task_get(c, tid):
+    """This server's unexpired task; expired ones (any owner) are deleted first. -32602 if none."""
+    c.execute("DELETE FROM tasks WHERE t_created * 1000 + ttl_ms < ?", (time.time() * 1000,))
+    r = c.execute("SELECT * FROM tasks WHERE id=? AND owner=?", (str(tid), _OWNER)).fetchone()
+    if not r:
+        raise MCPError(code=INVALID_PARAMS, message=f"unknown or expired task {tid!r}")
+    return r
+
+
+async def _send_status(session, r):
+    try:                                 # optional per spec, so never let it fail a request
+        await session.send_notification(TaskStatusNotification(params=_task_wire(r)))
+    except Exception:
+        pass
+
+
+def _task_worker(tid, name, args, loop, session):
+    """Run one task in its own thread: the tool itself, then (build/run/regress) its jobs."""
+    jobs = []
+    _task_jobs.set(jobs)                 # _submit records the job ids this call queues
+    _task_id.set(tid)
+    try:
+        res = asyncio.run(mcp.call_tool(name, args))    # same conversion as a plain tools/call
+        d = _methods.serialize_server_result("tools/call", TASK_VERSION,
+                                             res.model_dump(by_alias=True, mode="json", exclude_none=True))
+        if jobs and not d.get("isError"):
+            ids = " ".join(map(str, jobs))
+            with _dbc() as c:
+                c.execute("UPDATE tasks SET jobs=? WHERE id=?", (ids, tid))
+            if tid in _cancelled:        # cancelled while the jobs were being queued
+                cancel(ids)
+            d["content"].append({"type": "text", "text": wait(ids, 10 ** 9)})
+            if "result" in (d.get("structuredContent") or {}):      # keep it equal to the text
+                d["structuredContent"]["result"] = "\n".join(c["text"] for c in d["content"])
+        out, st = {"result": d}, "failed" if d.get("isError") else "completed"
+        msg = (d["content"][-1].get("text") or "").split("\n", 1)[0][:200] if d["content"] else ""
+    except MCPError as e:                # JSON-RPC error: tasks/result must return it as is
+        out, st, msg = {"error": e.error.model_dump(mode="json", exclude_none=True)}, "failed", e.message
+    except Exception as e:               # what the plain path turns a tool exception into
+        out, st, msg = {"result": {"content": [{"type": "text", "text": str(e)}], "isError": True}}, "failed", str(e)
+    with _dbc() as c:                    # a cancelled task stays cancelled (spec)
+        n = c.execute("UPDATE tasks SET status=?, message=?, result=?, t_updated=? WHERE id=? AND status='working'",
+                      (st, msg[:200], json.dumps(out), time.time(), tid)).rowcount
+        r = c.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
+    with _cv:
+        _cv.notify_all()                 # wakes tasks/result
+    if n and r:
+        with contextlib.suppress(RuntimeError):         # loop gone: client disconnected
+            asyncio.run_coroutine_threadsafe(_send_status(session, r), loop)
+
+
+def _task_wait(tid):
+    """Block until the task is terminal (tasks/result); woken by the worker's notify."""
+    with _cv:
+        while True:
+            with _dbc() as c:
+                r = _task_get(c, tid)
+            if r["status"] in TERMINAL:
+                return r
+            _cv.wait(60.0)
+
+
+async def _tasks_mw(ctx, call_next):
+    """Server.middleware: everything MCP Tasks needs; any other request passes through as is."""
+    m, p = ctx.method, ctx.params or {}
+    if m == "initialize":
+        r = await call_next(ctx)
+        if isinstance(r, dict) and r.get("protocolVersion") == TASK_VERSION:
+            r["capabilities"]["tasks"] = {"list": {}, "cancel": {}, "requests": {"tools": {"call": {}}}}
+        return r
+    if ctx.protocol_version != TASK_VERSION:
+        return await call_next(ctx)      # older peers: `task` is ignored by params validation
+    if m == "tools/list":
+        r = await call_next(ctx)
+        for t in r.get("tools", []):
+            if t["name"] in TASK_TOOLS:
+                t["execution"] = {"taskSupport": "optional"}
+        return r
+    if m == "tools/call" and p.get("task") is not None:
+        name, args, meta = p.get("name"), p.get("arguments") or {}, p["task"]
+        if name not in TASK_TOOLS:       # taskSupport absent = forbidden: spec says -32601
+            raise MCPError(code=METHOD_NOT_FOUND, message=f"tool {name!r} does not support tasks")
+        if not isinstance(meta, dict) or not isinstance(args, dict):
+            raise MCPError(code=INVALID_PARAMS, message="task and arguments must be objects")
+        ttl = meta.get("ttl")
+        ttl = min(ttl, TASK_TTL_MS[1]) if isinstance(ttl, int) and ttl > 0 else TASK_TTL_MS[0]
+        tid, now = secrets.token_urlsafe(16), time.time()
+        with _dbc() as c:
+            c.execute("INSERT INTO tasks(id,owner,tool,args,status,t_created,t_updated,ttl_ms) "
+                      "VALUES(?,?,?,?,'working',?,?,?)", (tid, _OWNER, name, json.dumps(args), now, now, ttl))
+            r = c.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
+        threading.Thread(target=_task_worker, daemon=True,
+                         args=(tid, name, args, asyncio.get_running_loop(), ctx.session)).start()
+        return {"task": _task_wire(r),
+                "_meta": {"io.modelcontextprotocol/model-immediate-response": f"{name} started as task {tid}"}}
+    if m in ("tasks/get", "tasks/result", "tasks/cancel"):
+        tid = p.get("taskId")
+        if not isinstance(tid, str):
+            raise MCPError(code=INVALID_PARAMS, message="taskId (string) required")
+        if m == "tasks/get":
+            with _dbc() as c:
+                return _task_wire(_task_get(c, tid))
+        if m == "tasks/result":
+            r = await anyio.to_thread.run_sync(_task_wait, tid, abandon_on_cancel=True)
+            out = json.loads(r["result"]) if r["result"] else None
+            if r["status"] == "cancelled" or out is None:
+                out = {"result": {"content": [{"type": "text", "text": f"cancelled: {r['message']}"}],
+                                  "isError": True}}
+            if "error" in out:
+                raise MCPError(**out["error"])
+            return {**out["result"], "_meta": {RELATED: {"taskId": tid}}}
+        with _dbc() as c:                # tasks/cancel
+            r = _task_get(c, tid)
+            n = c.execute("UPDATE tasks SET status='cancelled', message='cancelled by client', t_updated=? "
+                          "WHERE id=? AND status='working'", (time.time(), tid)).rowcount
+            if not n:
+                raise MCPError(code=INVALID_PARAMS, message=f"task {tid} is already {r['status']}")
+            r = c.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
+        _cancelled.add(tid)
+        if r["jobs"]:
+            cancel(r["jobs"])            # SIGTERM to these jobs' process groups only
+        with _cv:
+            _cv.notify_all()             # a `wait` task returns at once
+        await _send_status(ctx.session, r)
+        return _task_wire(r)
+    if m == "tasks/list":
+        cur = p.get("cursor")
+        if cur is not None and not (isinstance(cur, str) and cur.isdigit()):
+            raise MCPError(code=INVALID_PARAMS, message="invalid cursor")
+        with _dbc() as c:
+            c.execute("DELETE FROM tasks WHERE t_created * 1000 + ttl_ms < ?", (time.time() * 1000,))
+            rows = c.execute("SELECT rowid, * FROM tasks WHERE owner=? AND rowid>? ORDER BY rowid LIMIT ?",
+                             (_OWNER, int(cur or 0), PAGE + 1)).fetchall()
+        out = {"tasks": [_task_wire(r) for r in rows[:PAGE]]}
+        if len(rows) > PAGE:
+            out["nextCursor"] = str(rows[PAGE - 1]["rowid"])
+        return out
+    return await call_next(ctx)
+
+
+try:                                    # mcp >= 2 with 2025-11-25 types: serve tasks
+    import anyio
+    from mcp.shared.exceptions import MCPError
+    from mcp_types import INVALID_PARAMS, METHOD_NOT_FOUND, TaskStatusNotification
+    from mcp_types import methods as _methods
+    mcp.middleware.append(_tasks_mw)
+except (ImportError, AttributeError):   # mcp 1.x: plain tools only
+    pass
 
 threading.Thread(target=_scheduler, daemon=True).start()
 
