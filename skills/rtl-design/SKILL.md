@@ -15,7 +15,9 @@ rather than reading whole files.
 
 1. **Pin the contract before coding.** Ports, protocol per port, clock and reset
    domains, throughput (items/cycle), latency, parameters and their legal ranges,
-   error behaviour. If there is no spec, write the block's interface section
+   error behaviour. Target is always ASIC: code for ASIC synthesis (async-assert
+   reset with synchronized deassert, SRAM macros or flops, no FPGA primitives or
+   attributes). If there is no spec, write the block's interface section
    first (hw-spec-docs skill) or ask — do not invent protocol semantics.
 2. **Sketch the micro-architecture** as an ASCII diagram in the file header:
    pipeline stages, storage, FSMs, back-pressure path. Decide where `ready` is

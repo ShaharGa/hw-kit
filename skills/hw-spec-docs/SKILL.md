@@ -39,6 +39,9 @@ and physical design. Write it so each of those readers can work from it alone.
    - Block / flow / FSM diagrams: Mermaid (`flowchart`, `stateDiagram-v2`).
    - Timing: WaveDrom JSON in a ```` ```wavedrom ```` block.
 7. **Version table** at the top: revision, date (DD/MM/YYYY), author, change.
+8. **Target is always ASIC.** Do not ask ASIC vs FPGA; specify the ASIC items
+   instead — target frequency, process/library if known, area and power
+   budget, memory type (SRAM macro vs flops), DFT (scan, MBIST) assumptions.
 
 ## Where the document goes
 

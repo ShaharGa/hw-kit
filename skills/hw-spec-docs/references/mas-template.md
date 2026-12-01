@@ -12,7 +12,7 @@ genuinely do not apply and write "N/A — <reason>" rather than leaving them emp
 | 0.1 | DD/MM/YYYY | | Initial draft |
 
 ### A.1 Overview
-Purpose, context in the SoC/FPGA, key features (bullets), non-goals.
+Purpose, context in the SoC, key features (bullets), non-goals.
 
 ### A.2 Requirements
 | ID | Requirement | Source | Priority |
@@ -104,7 +104,8 @@ Every error condition: detection, reporting (status/interrupt), recovery.
 Hard-to-reach corners, recommended assertions, what formal should prove.
 
 ### B.10 Implementation notes
-Timing-critical paths, expected area/flop count, synthesis/FPGA constraints, DFT notes.
+Target is ASIC. Timing-critical paths at the target frequency, expected area/flop
+count, SRAM macros vs flop arrays, synthesis constraints (SDC), DFT notes (scan, MBIST).
 
 ### B.11 Open questions
 | # | Question | Owner | Due | Resolution |
