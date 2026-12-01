@@ -404,9 +404,11 @@ def regress(name: str, cmd_template: str, cwd: str, tests: str, seeds: str, log_
 
 
 @mcp.tool()
-def wait(ids: str, timeout_s: int = 3600) -> str:
+def wait(ids: str, timeout_s: int = 50) -> str:
     """Block until the jobs finish (ids space-separated, "tag:<tag>" or "all"), then return results().
-    One call, no model polling: it wakes on each completion event."""
+    Wakes on each completion event. Claude Code ends an MCP call after ~60 s, so the default returns
+    after 50 s with a progress line ("progress: 80/160 done, 0 failed so far ...") — call wait again.
+    For long regressions call regress/wait as an MCP task instead, when the client supports tasks."""
     sel = _ids(ids)
     t_end = time.time() + timeout_s
     q = f"SELECT COUNT(*) FROM jobs WHERE id IN ({','.join('?' * len(sel))}) " \
@@ -418,7 +420,12 @@ def wait(ids: str, timeout_s: int = 3600) -> str:
             return results(ids)
         left = t_end - time.time()
         if left <= 0:
-            return f"timeout: {pending} still pending\n" + status()
+            with _dbc() as c:
+                done, bad = c.execute(
+                    f"SELECT COUNT(*), SUM(CASE WHEN verdict='FAIL' OR state='failed' THEN 1 ELSE 0 END) "
+                    f"FROM jobs WHERE id IN ({','.join('?' * len(sel))}) AND t1 IS NOT NULL", sel).fetchone()
+            return (f"progress: {done}/{len(sel)} done, {bad or 0} failed so far, {pending} pending — "
+                    f"call wait({ids!r}) again (or results() for the finished ones)")
         if _task_id.get() in _cancelled:     # this wait is an MCP task the client cancelled
             return f"cancelled: {pending} still pending"
         with _cv:
@@ -531,16 +538,18 @@ def cost_report(since_hours: float = 24.0) -> str:
     t0 = time.time() - since_hours * 3600
     with _dbc() as c:
         rows = c.execute(
-            "SELECT block, kind, COUNT(*) n, SUM(t1-t0) run, SUM(t0-t_sub) wait, AVG(peak_mb) mem, "
+            "SELECT block, kind, COUNT(*) n, SUM(t1-t0) run, AVG(t0-t_sub) wavg, MAX(t0-t_sub) wmax, "
+            "MIN(t_sub) first, MAX(t1) last, AVG(peak_mb) mem, "
             "MAX(peak_mb) mx, SUM(CASE WHEN verdict='FAIL' OR state='failed' THEN 1 ELSE 0 END) bad FROM jobs "
             "WHERE t_sub>? AND t1 IS NOT NULL GROUP BY block, kind ORDER BY run DESC", (t0,)).fetchall()
     if not rows:
         return "no finished jobs in the window"
     tot_run = sum(r["run"] or 0 for r in rows)
-    out = [f"last {since_hours:g} h: {tot_run / 60:.1f} min of job time"]
-    out += [f"{r['block']:<14} {r['kind']:<5} jobs={r['n']:<4} run={(r['run'] or 0) / 60:6.1f}min "
-            f"wait={(r['wait'] or 0) / 60:6.1f}min mem avg/max={r['mem'] or 0:.0f}/{r['mx'] or 0}MB fail={r['bad']}"
-            for r in rows]
+    out = [f"last {since_hours:g} h: {tot_run / 60:.1f} min of job time (summed over parallel jobs)"]
+    out += [f"{r['block']:<14} {r['kind']:<5} jobs={r['n']:<4} job-time={(r['run'] or 0) / 60:6.1f}min "
+            f"wall={((r['last'] or 0) - (r['first'] or 0)) / 60:5.1f}min queue-wait avg/max="
+            f"{(r['wavg'] or 0):.0f}/{(r['wmax'] or 0):.0f}s mem avg/max={r['mem'] or 0:.0f}/{r['mx'] or 0}MB "
+            f"fail={r['bad']}" for r in rows]
     return "\n".join(out)
 
 
