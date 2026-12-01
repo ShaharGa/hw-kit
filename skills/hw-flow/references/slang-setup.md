@@ -59,6 +59,24 @@ User defaults go in `~/.slang/server.json`; personal overrides in
 `"build": "./blk.f"` opens a build file at start;
 `"incdirs"` and `"env"` (for `$VAR` expansion) are also available.
 
+## VS Code (highlighting, go-to-definition, live errors)
+
+1. Install the extension: `code --install-extension Hudson-River-Trading.vscode-slang`.
+2. Open the project root folder; accept the prompt to download `slang-server`
+   (or set the VS Code setting `slang.path` to a self-built binary).
+3. Commit `.slang/server.json` as above, `flags` pointing at the same `<blk>.f`
+   the agents use. Command palette → **slang: Auto-configure** can generate a
+   first version.
+4. Commit `.vscode/settings.json` so every SV extension gets SV highlighting:
+   ```json
+   { "files.associations": { "*.sv": "systemverilog", "*.svh": "systemverilog", "*.vh": "systemverilog" } }
+   ```
+5. Check: keywords coloured, Ctrl+click jumps to the declaration, a typo shows a
+   squiggle. Colours but no Ctrl+click → the `flags` path is wrong.
+
+Only `slang.path` is a documented VS Code setting; everything else lives in
+`server.json`.
+
 ## Claude Code integration
 
 Claude Code takes LSP servers only from plugins. This repo ships one at

@@ -29,6 +29,11 @@ Specialists do not need it: the short rules they follow are in `SKILL.md`.
    governing MAS); re-run; repeat until green or the round limit, then report.
    A bucket triaged as a **spec ambiguity** (model and RTL each defensible) goes
    to `chip-architect`, not a fixer: the spec is fixed first, then the losing side.
+5a. **Timing, bounded** — `timing_triage.py tier0` (and `tier1` when a .lib is
+   available) on the integrated block; one fresh `timing-fixer` per cluster
+   over budget, top clusters first, independent clusters in parallel. CDC/IO
+   and latency proposals come back as `needs-decision` for the architect or
+   the user. Re-run regression after any latency-changing fix.
 6. **Review** — `rtl-reviewer`s in fresh contexts, one per dimension
    (functional/protocol; CDC/reset + verification gaps), from `reviewer` packets.
 7. **Close** — `cov_report.py` over the final regression: functional (every REQ

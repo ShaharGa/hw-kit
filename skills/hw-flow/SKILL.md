@@ -20,6 +20,7 @@ context and return a short handoff. **Files are the bus, not chat.**
 | `sim-runner` | Build and run given tests/seeds via hw-sim; pass table only | `reports/<blk>/` |
 | `sim-triage` | Run regressions, bucket failures by signature | `reports/<blk>/` |
 | `bug-fixer` | One failure bucket, from a fixer packet; bounded | the files the fix needs |
+| `timing-fixer` | One `timing_triage.py` cluster; equivalence-checked RTL fix, or a constraint/latency question; bounded | the files the fix needs |
 | `rtl-reviewer` | Read-only review of one dimension | (returns findings only) |
 | `chip-lead` | Plans, splits, builds packets, fans out, tracks status | `docs/<blk>/status.md` |
 
@@ -93,7 +94,10 @@ reports/<blk>/ lint.txt  regress.txt
 ```
 
 The single `.f` filelist is the source of truth for compile order, include
-dirs, and defines; every tool reads it so results agree.
+dirs, and defines; every tool reads it so results agree. Whoever creates or
+renames it also writes `.slang/server.json` (`flags: -f <blk>.f`) and
+`.vscode/settings.json` (SV file associations) so the editor sees the same
+design — see `references/slang-setup.md` § VS Code.
 
 ## Tools (scripts in this skill's `scripts/`)
 
@@ -108,6 +112,7 @@ dirs, and defines; every tool reads it so results agree.
 | `req_trace.py --spec S [--vplan V] --rtl DIR.. --tb DIR.. [--require-cover]` | Every REQ reaches a vplan row, a named check, and (if `SVA`) an RTL assertion; exit 1 lists the gaps |
 | `cov_report.py --reqs R --req-cov FILES [--vl-cov DAT --rtl DIR] [--metric m=c/t] [--min m=pct]` | Coverage closure: per-REQ functional status (TESTED/PARTIAL/UNTESTED/FAILING) apart from line/branch/condition/toggle/FSM code coverage; exit 1 on holes |
 | `simctl.py [--sim vcs\|verilator] compile\|run\|regress\|waves\|trace` | One simulator interface: VCS (+Verdi FSDB/KDB, URG) or Verilator; regress merges coverage into `cov_report.py`; `trace` prints wave values as text (fsdbreport / VCD) |
+| `timing_triage.py tier0\|tier1 --top T [-f F] (--budget L \| --period PS ...) [--lib L --sdc S]` | Open-source timing triage, no DC/FC: tier0 = Yosys logic levels per endpoint (seconds), tier1 = Yosys+ABC on a .lib + OpenSTA (or `--report` an OpenSTA report); classifies DEPTH/FANOUT/CDC/IO, clusters by register pair, gives RTL `src`; ranks paths, not signoff |
 | `rtl_style_check.py [--tb] [--max-ops N] FILE.sv...` | House rules: body order, one signal per always_ff, max 4 operators per expression, wiring as concatenation/part-select (no constant shifts or constant masks), no one-line conditionals, declarations in one place, one per line, `logic` only, types in packages |
 
 **Code navigation: LSP first, MCP as fallback.**
@@ -128,6 +133,9 @@ pyslang` (or a `slang` binary on PATH for `slang_check.py`).
 
 Setup of slang, slang-server and the Claude Code LSP plugin:
 `references/slang-setup.md`.
+
+Teaching the agents an existing project's RTL house style (survey → rules →
+checker → regeneration test, no fine-tuning): `references/house-style-onboarding.md`.
 
 **Tool set.** Simulation always goes through `simctl.py`; the backend is
 `$HW_SIM` (`vcs` or `verilator`), auto-selected as VCS when `vcs` is on PATH.
