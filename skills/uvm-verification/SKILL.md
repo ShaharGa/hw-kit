@@ -54,6 +54,7 @@ reading the RTL — otherwise the testbench inherits the design's misconceptions
 |---|---|
 | `references/uvm-coding-rules.md` | Factory, config_db, clocking, monitors, sequences, scoreboard — read before writing any UVM class |
 | `references/templates.md` | Complete stream agent + env + test + top, run commands |
+| `references/templates-advanced.md`, `scripts/new_uvc.py` | UVCs are created with `new_uvc.py --name <n> --role master\|slave --out <dir>`, one role per UVC (two UVCs when both are needed). Inside: slave/responder agent (DUT requests, TB answers), reset-aware driver/monitor (reset mid-traffic), `num_agents` multi-instance env, virtual sequencer + reset/main vseqs (more than one active agent), back-pressure profile (ready/credit stress) |
 | `references/coverage-sva.md` | Covergroups, SVA patterns, bind files, formal |
 | `references/coverage-closure.md` | Functional (per-REQ) vs. code coverage (line/branch/condition/toggle/FSM), collection per simulator, `cov_report.py`, hole analysis |
 | `assets/req_cov_pkg.sv`, `assets/fsm_cov.sv`, `assets/verilator_cov_main.cpp` | REQ coverage registry, FSM coverage bind module, Verilator main that saves coverage — copy into `tb/<blk>/` |
