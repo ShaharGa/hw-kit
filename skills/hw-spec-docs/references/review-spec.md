@@ -13,6 +13,11 @@ question only the user can answer stops the flow and goes to the user.
 - [ ] Clock/reset section lists every domain and every crossing with its scheme.
 - [ ] Performance claims backed by a calculation (buffer depths, bandwidth).
 - [ ] Register map: access types, reset values, side effects, reserved-field behaviour.
+- [ ] PPA REQs exist: frequency with a logic-level budget per stage, area
+      budget, storage type per memory, power intent (gating, idle behaviour).
+- [ ] MAS §B.4 decision table covers every PPA-setting choice (pipeline depth,
+      shared vs replicated units, FSM encoding, storage type, registered
+      ready/valid paths, gating), each with options, reason and parameter.
 - [ ] Open questions have owners.
 
 ## Corner cases — each must have a stated answer, not an implication

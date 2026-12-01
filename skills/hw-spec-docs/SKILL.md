@@ -42,6 +42,21 @@ and physical design. Write it so each of those readers can work from it alone.
 8. **Target is always ASIC.** Do not ask ASIC vs FPGA; specify the ASIC items
    instead — target frequency, process/library if known, area and power
    budget, memory type (SRAM macro vs flops), DFT (scan, MBIST) assumptions.
+9. **PPA targets are requirements, not prose.** Every block spec has REQ rows
+   (`REQ-<BLK>-PPA-NNN`) for: target frequency and the **logic-level budget
+   per pipeline stage** (from the period and the library's typical gate
+   delay; it is the `--budget` of `timing_triage.py`); area budget (flop
+   count and gates in NAND2 equivalents); storage implementation per memory
+   (SRAM macro or flops, with the reason); power intent (activity profile,
+   where clock gating and operand isolation apply, idle behaviour).
+   Verification method `Build` (checked by `timing_triage.py` and synthesis).
+10. **Micro-architecture decisions are made in the MAS, not in the RTL.** The
+   MAS §B.4 decision table records every choice that sets PPA — pipeline depth
+   vs period, area vs throughput (shared vs replicated units), FSM encoding,
+   widths from value ranges, which `ready`/valid paths are registered, storage
+   type, gating — with the options considered, the choice, the PPA reason and
+   the parameter that selects it. The RTL designer implements decisions; a
+   choice the table doesn't make goes back to the architect as a question.
 
 ## Where the document goes
 

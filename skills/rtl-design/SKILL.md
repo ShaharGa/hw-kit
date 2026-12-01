@@ -17,7 +17,10 @@ rather than reading whole files.
    domains, throughput (items/cycle), latency, parameters and their legal ranges,
    error behaviour. Target is always ASIC: code for ASIC synthesis (async-assert
    reset with synchronized deassert, SRAM macros or flops, no FPGA primitives or
-   attributes). If there is no spec, write the block's interface section
+   attributes). Read the spec's PPA REQs (frequency, logic-level budget per
+   stage, area, storage, power intent) and the MAS §B.4 PPA decision table;
+   implement those decisions with `references/ppa-templates.md` and never
+   re-decide them in RTL. If there is no spec, write the block's interface section
    first (hw-spec-docs skill) or ask — do not invent protocol semantics.
 2. **Sketch the micro-architecture** as an ASCII diagram in the file header:
    pipeline stages, storage, FSMs, back-pressure path. Decide where `ready` is
@@ -60,6 +63,7 @@ lint/sim passed when it was not run.
 | `references/interface-rules.md` | valid/ready, skid buffers, AXI |
 | `references/cdc-reset.md` | Clocks, resets, clock-domain crossings, synchronizers |
 | `references/templates.md` | `assert_defines.svh` + vetted modules: skeleton, FSM, skid, FIFOs, synchronizers |
+| `references/ppa-templates.md` | PPA coding rules + vetted modules: clock-gate wrapper, operand isolation, parameterized pipeline, shared unit with round-robin arbiter, flop/SRAM storage selector |
 
 These rules are non-negotiable. Read the relevant file before writing code,
 not after.

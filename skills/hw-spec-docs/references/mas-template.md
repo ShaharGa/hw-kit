@@ -18,6 +18,9 @@ Purpose, context in the SoC, key features (bullets), non-goals.
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
 | REQ-SUB-001 | The subsystem shall sustain 25.6 GB/s read bandwidth at 800 MHz. | PRD §3 | Must |
+| REQ-SUB-PPA-001 | Each block shall close at 800 MHz (1250 ps) with at most 20 logic levels per pipeline stage. | PRD §5 | Must |
+| REQ-SUB-PPA-002 | Total area shall not exceed 0.35 mm² (≈ 180k NAND2 eq.), of which ≤ 40k flops. | PRD §5 | Must |
+| REQ-SUB-PPA-003 | Idle dynamic power shall be < 5% of active: all datapath registers clock-gated or enable-held when idle. | PRD §6 | Should |
 
 ### A.3 Block diagram
 ```mermaid
@@ -86,6 +89,16 @@ error signalling. Timing diagram (WaveDrom).
 - Storage: memories/FIFOs with depth justification.
 - FSMs: `stateDiagram-v2` with every transition labelled by its condition.
 - Arbitration / ordering / hazard handling.
+- **PPA decision table** — every choice that sets power, performance or area.
+  The RTL implements these; it never re-decides them.
+
+  | Decision | Options considered | Choice | PPA reason | Parameter |
+  |---|---|---|---|---|
+  | Multiplier pipeline | 1 / 2 / 3 stages | 2 | 3-stage meets 20 levels at 1250 ps but adds latency REQ-X-004 forbids; 2 fits | `MUL_STAGES=2` |
+  | MAC units | 1 shared (arbitrated) / 4 per lane | 1 shared | Lanes average 20% utilisation; saves ~3 multipliers of area | `NUM_MAC=1` |
+  | Reorder buffer | flops / SRAM macro | SRAM | 64×128 = 8 Kbit, above the flop crossover for this library | `ROB_SRAM=1` |
+  | FSM encoding | binary / one-hot | one-hot | 6 states on the critical select path | — |
+  | Datapath gating | none / enable-held / clock gate | enable-held operands + tool-inserted ICGs | 80% idle profile | — |
 
 ### B.5 Performance
 Latency (min/typ/max cycles), throughput, conditions under which it degrades.
