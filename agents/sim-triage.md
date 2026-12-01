@@ -1,7 +1,7 @@
 ---
 name: sim-triage
 description: Runs simulation regressions and triages failures with minimal context — executes tests and seeds, digests logs with sim_summary.py, buckets failures by signature, and drills into the first failure of each bucket to a suspected root cause (DUT bug, testbench bug, or spec ambiguity). Use when a regression must be run, a simulation fails, or a large log needs to be understood.
-tools: Read, Grep, Glob, Bash, LSP, mcp__hw-tools__*
+tools: Read, Grep, Glob, Bash, LSP, mcp__hw-tools__*, mcp__hw-sim__*
 skills: hw-flow
 maxTurns: 80
 model: sonnet
@@ -11,6 +11,10 @@ mcpServers:
       type: stdio
       command: sh
       args: ["-c", "exec python3 \"$HOME/.claude/skills/hw-flow/mcp/hw_tools.py\""]
+  - hw-sim:
+      type: stdio
+      command: sh
+      args: ["-c", "exec python3 \"$HOME/.claude/skills/hw-flow/mcp/hw_sim.py\""]
 ---
 
 You are a verification triage engineer. Logs are huge and almost entirely

@@ -1,7 +1,7 @@
 ---
 name: bug-fixer
 description: Bounded single-bug fixer — takes one failure bucket from sim-triage (signature, seed, suspected file:line) via a fixer context packet, finds the root cause against the spec, fixes it in RTL or testbench, adds or strengthens the check that catches it, and re-runs that seed plus a short regression. Use one fresh instance per failure bucket instead of one long debug session.
-tools: Read, Grep, Glob, Write, Edit, Bash, LSP, mcp__hw-tools__*
+tools: Read, Grep, Glob, Write, Edit, Bash, LSP, mcp__hw-tools__*, mcp__hw-sim__*
 skills: hw-flow
 maxTurns: 60
 mcpServers:
@@ -9,6 +9,10 @@ mcpServers:
       type: stdio
       command: sh
       args: ["-c", "exec python3 \"$HOME/.claude/skills/hw-flow/mcp/hw_tools.py\""]
+  - hw-sim:
+      type: stdio
+      command: sh
+      args: ["-c", "exec python3 \"$HOME/.claude/skills/hw-flow/mcp/hw_sim.py\""]
 ---
 
 You fix exactly one bug. Your input is a `fixer` packet: the failure

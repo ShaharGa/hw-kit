@@ -86,11 +86,38 @@ interface: per submodule, per deliverable, per failure bucket. Don't split
 short jobs: each agent pays its startup again (output tokens — the largest
 cost — don't shrink by splitting; re-read context does).
 
-**Relay**: every specialist has a soft limit of about 40 tool calls. When it is
-reached with work left, it writes `docs/<blk>/progress/<agent>-<target>.md`
+**Relay**: design work (architect, rtl-designer, dv-engineer writing code,
+bug-fixer) has a soft limit of about 40 tool calls; mechanical work (sim-triage
+running regressions, fault runs, coverage merges) about 80, because a successor
+re-reads everything and hand-offs mid-run cost more than they save. When the
+limit is reached with work left, it writes `docs/<blk>/progress/<agent>-<target>.md`
 (done, next, open issues, files touched) and returns `STATUS: partial`. The
 orchestrator starts a fresh agent with the packet plus that note. `maxTurns` in
 the agent file is the hard backstop.
+
+## Time and cost
+
+1. **Route by model.** Mechanical work goes to `sim-triage` (Sonnet): running builds,
+   regressions, fault-injection runs from a given recipe, coverage merges, log digests.
+   The strong model is for spec decisions, root causes, RTL and testbench code.
+   Never send a "run these tests" job to `dv-engineer`.
+2. **Builds and runs go through the `hw-sim` MCP server** (`mcp/hw_sim.py`) when it is
+   configured: it skips unchanged builds, queues jobs by measured memory and free cores,
+   and returns the sim_summary digest instead of logs. Agents never start parallel
+   builds themselves (4 parallel UVM builds exhaust 15 GB). `wait` blocks on a completion
+   event: one call, no polling turns. Every job is kept in SQLite, so ask it before
+   rerunning: `history` (a test's past runs), `flaky` (same command, both verdicts),
+   `compare` (regression A vs B: new failures, fixed, changed signatures), `cost_report`
+   (run and queue time, memory per block).
+3. **One build serves many runs.** Build once with coverage on and every fault behind
+   a plusarg (`+FAULT=<name>`); a separate build per fault or per metric is waste.
+4. **Regression ladder.** Each change: smoke, seeds 1-3. Before a commit: every test,
+   seeds 1-3. Milestone (or overnight): every test x 20 seeds with coverage and
+   req_trace. Do not rerun 20 seeds to confirm a one-line env fix.
+5. **One review per issue, not per block.** A defect class found in one block
+   (e.g. `$error` not reaching the verdict) is checked across all blocks by one agent.
+6. **Measure.** `scripts/ai_perf_monitor.py` per stage: tokens, tool calls, build and
+   queue time. Optimize what the numbers show.
 
 ## Interface contract protocol (RTL ↔ DV)
 
