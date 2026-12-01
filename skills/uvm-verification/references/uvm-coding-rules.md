@@ -13,3 +13,9 @@
 11. Messages: `` `uvm_info `` with an ID and verbosity; errors via `` `uvm_error ``. Set `+UVM_MAX_QUIT_COUNT`.
 12. Reset-aware: monitors and scoreboards flush on reset; drivers return idle.
 13. Conditionals are never one line: the body of every `if`, `else`, `for`, `foreach`, `while`, `repeat`, and `case` item starts on the next line — `if (!ok)` then `` `uvm_fatal(...) `` on its own line (same rule as RTL, checked by `rtl_style_check.py`).
+14. **Every failure reaches the UVM verdict.** Assertion action blocks in interfaces report with `uvm_pkg::uvm_report_error("SVA", ...)`, never `$error`; RTL `assert_defines.svh` macros do the same when the TB compiles with `+define+ASSERT_UVM`. Otherwise a protocol violation prints "TEST PASSED".
+15. **A test can never hang.** The base test sets `uvm_root::get().set_timeout(...)` sized to the longest test; drivers that wait on the DUT (ready, credit, response) give up with `` `uvm_fatal `` after a bound; monitors that detect a hang end the test.
+16. **A test that checked nothing fails.** Every scoreboard ends with `` `uvm_error `` when its compare count is zero, besides the empty-queue check.
+17. **Names UVM already uses are off limits** for children of a UVM base class: e.g. a sequencer child named `req_fifo` collides with `uvm_sequencer`'s own (UVM_FATAL CLDEXT at time 0). Use `<what>_fifo` with a specific name.
+18. **Objections and drain time only in task phases:** `phase.phase_done.set_drain_time(this, t)` in `run_phase`; function phases have no objection (null handle).
+19. **Each stimulus knob does what it says:** a sequence that overrides a knob (latency, error rate) still honours the config limits; a check that only warns when a scenario did not happen is a `uvm_error`, or a coverage bin, never a silent pass.

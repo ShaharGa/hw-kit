@@ -21,6 +21,8 @@ top of every RTL file. All assertions in RTL go through these macros.
 //   `ASSERT(a_name, req |-> ##[1:4] ack, clk_core, rst_core_n)
 // Under SYNTHESIS all dynamic assertions compile to nothing; ASSERT_STATIC stays
 // (it is an elaboration-time check and must also stop synthesis).
+// Failures report through ASSERT_FAIL: $error by default; with +define+ASSERT_UVM
+// (UVM testbenches) through uvm_report_error, so the UVM pass/fail verdict counts them.
 // -----------------------------------------------------------------------------
 `ifndef ASSERT_DEFINES_SVH
 `define ASSERT_DEFINES_SVH
@@ -43,36 +45,42 @@ top of every RTL file. All assertions in RTL go through these macros.
 
 `else
 
+`ifdef ASSERT_UVM
+`define ASSERT_FAIL(__msg) uvm_pkg::uvm_report_error("ASSERT", $sformatf("%m: %s", __msg))
+`else
+`define ASSERT_FAIL(__msg) $error("%m: %s", __msg)
+`endif
+
 // Property must hold every cycle out of reset
 `define ASSERT(__name, __prop, __clk = clk, __rst_n = rst_n) \
   __name: assert property (@(posedge __clk) disable iff (!__rst_n) (__prop)) \
-    else $error("%m: assertion failed");
+    else `ASSERT_FAIL("assertion failed");
 
 // Expression must never be true
 `define ASSERT_NEVER(__name, __prop, __clk = clk, __rst_n = rst_n) \
   __name: assert property (@(posedge __clk) disable iff (!__rst_n) !(__prop)) \
-    else $error("%m: forbidden condition occurred");
+    else `ASSERT_FAIL("forbidden condition occurred");
 
 // No X/Z out of reset
 `define ASSERT_KNOWN(__name, __sig, __clk = clk, __rst_n = rst_n) \
   __name: assert property (@(posedge __clk) disable iff (!__rst_n) !$isunknown(__sig)) \
-    else $error("%m: signal is X/Z");
+    else `ASSERT_FAIL("signal is X/Z");
 
 // At most one bit set
 `define ASSERT_ONEHOT0(__name, __sig, __clk = clk, __rst_n = rst_n) \
   __name: assert property (@(posedge __clk) disable iff (!__rst_n) $onehot0(__sig)) \
-    else $error("%m: more than one bit set");
+    else `ASSERT_FAIL("more than one bit set");
 
 // valid/ready: valid and data hold while stalled
 `define ASSERT_VR_HOLD(__name, __valid, __ready, __data, __clk = clk, __rst_n = rst_n) \
   __name: assert property (@(posedge __clk) disable iff (!__rst_n) \
     (__valid) && !(__ready) |=> (__valid) && $stable(__data)) \
-    else $error("%m: valid/data dropped before handshake");
+    else `ASSERT_FAIL("valid/data dropped before handshake");
 
 // Environment constraint (formal); checked as an assertion in simulation
 `define ASSUME(__name, __prop, __clk = clk, __rst_n = rst_n) \
   __name: assume property (@(posedge __clk) disable iff (!__rst_n) (__prop)) \
-    else $error("%m: assumption violated");
+    else `ASSERT_FAIL("assumption violated");
 
 // Scenario coverage
 `define COVER(__name, __prop, __clk = clk, __rst_n = rst_n) \

@@ -65,7 +65,7 @@ reading the RTL — otherwise the testbench inherits the design's misconceptions
 | slang / pyslang | Elaboration only | Fast compile check, catches LRM errors simulators may accept |
 | VCS + Verdi | Full | Kit-native: `simctl.py --sim vcs` (compile/run/regress/waves/trace), URG into `cov_report.py`; hw-flow `references/synopsys.md` |
 | Questa / Xcelium / Riviera-PRO | Full | Hand commands in `references/templates.md`; coverage numbers via `cov_report.py --metric` |
-| Verilator 5.x | Partial, improving | Check the installed version's release notes before relying on it |
+| Verilator ≥ 5.054 | Runs UVM 1.2/2020 | Verified on the hw-flow blocks: `--binary --timing --vpi` with Verilator's UVM 2020-3.2 package (`test_regress/t/uvm`, plus `uvm_dpi.cc`); constrained `randomize()` needs `z3` at run time (without it randomize silently returns 0). Check covergroup support in the release notes before trusting coverage numbers. Earlier 5.x: no UVM |
 | Icarus Verilog | No | Use cocotb or a plain SV TB |
 
 State which simulator was assumed. If none is available in the environment,

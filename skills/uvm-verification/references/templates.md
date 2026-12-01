@@ -39,8 +39,11 @@ interface stream_if #(
     @(posedge clk) disable iff (!rst_n)
       valid && !ready |=> valid && $stable(data);
   endproperty
-  a_hold: assert property (p_hold) else $error("valid/data dropped before handshake");
-  a_no_x: assert property (@(posedge clk) disable iff (!rst_n) valid |-> !$isunknown(data));
+  // Report through UVM, not $error: the test verdict counts only UVM errors
+  a_hold: assert property (p_hold)
+    else uvm_pkg::uvm_report_error("SVA", $sformatf("%m: valid/data dropped before handshake"));
+  a_no_x: assert property (@(posedge clk) disable iff (!rst_n) valid |-> !$isunknown(data))
+    else uvm_pkg::uvm_report_error("SVA", $sformatf("%m: data X/Z while valid"));
 endinterface
 ```
 
@@ -248,6 +251,8 @@ package env_pkg;
     virtual function void check_phase(uvm_phase phase);
       if (expected_q.size() != 0)
         `uvm_error("SB", $sformatf("%0d items never came out", expected_q.size()))
+      if (n_match == 0)                 // a run that checked nothing is a failure, not a pass
+        `uvm_error("SB", "no output was compared")
     endfunction
     virtual function void report_phase(uvm_phase phase);
       `uvm_info("SB", $sformatf("matches=%0d errors=%0d", n_match, n_err), UVM_NONE)
@@ -332,6 +337,9 @@ package env_pkg;
     function new(string name, uvm_component parent); super.new(name, parent); endfunction
 
     virtual function void build_phase(uvm_phase phase);
+      // Hang guard: a stuck DUT ends the test with a fatal instead of running forever.
+      // Size it from the longest test (cycles x period x margin); +UVM_TIMEOUT overrides.
+      uvm_root::get().set_timeout(1ms, 1);
       in_cfg  = stream_cfg::type_id::create("in_cfg");
       out_cfg = stream_cfg::type_id::create("out_cfg");
       out_cfg.is_master = 0;                          // drives m_ready
