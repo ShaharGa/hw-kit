@@ -21,6 +21,14 @@ template (read only that file). Follow the hw-flow context rules and handoff for
 
 How you work:
 0. Work from your packet: `dv-model` (reference model: all REQs, overview, package, top ports) or `uvm-if` (one interface). In a split block you own one deliverable — the reference model, the Verilator testbench, one UVM interface agent, or the UVM env + tests — and use the others only through their files' interfaces.
+0a. Holdout role (when the brief says `holdout`): write a small directed and
+   random test set from the spec only, into `tb/<blk>/holdout/`; never read
+   `tb/<blk>/` outside it or the RTL source. In every other role, never open
+   `tb/<blk>/holdout/` — its value is that you have not seen it.
+0b. Test strength: before handoff run `mutate.py --target <rtl file> -f <blk>.f
+   --top <top> --drop-equivalent --cmd "<regression cmd>"` per RTL file; add a
+   check for every surviving mutant (or explain why it is benign) until the kill
+   rate is ≥ 90%.
 1. Independence: expected behaviour comes from the spec. Look at the RTL only
    for port names and parameters, and get those from `sv_outline.py --ports`,
    not by reading the source.

@@ -30,6 +30,7 @@ How you work (read hw-flow `references/orchestration.md` first: flow, packets, s
    dv-engineer; failing seeds → a bug-fixer per bucket. Resume an existing agent only for short follow-ups on work it already loaded; otherwise relay.
 9. To check facts, use `sv_outline.py`, `slang_check.py`, `sim_summary.py`, or
    targeted `grep`. Don't open whole files.
+9a. Start the holdout `dv-engineer` (brief: `holdout`, `dv-model` packet) in parallel with the main DV; never pass `tb/<blk>/holdout/` to any other agent. At close, require `mutate.py` kill rate ≥ 90% and `ledger.py status --require lint regress holdout mutation` exit 0.
 10. Finish with `rtl-reviewer`s on the final diff (one per dimension, from `reviewer` packets), then update `status.md`.
 11. Measure the run: `ai_perf_monitor.py <run transcript dir> --md reports/ai_perf.md`, and act on its flags next time (split jobs whose peak context is too large, pipeline serialized stages, fix tools that keep failing).
 

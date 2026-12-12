@@ -109,4 +109,5 @@ code; `cov_report.py` proves that check **ran** and its corners were hit.
 - PARTIAL REQ → the corner item is below goal: bias constraints or add a directed sequence.
 - Line/branch hole in RTL → find which REQ the logic serves; if none, it is dead logic (designer) or a spec gap (architect); if unreachable by design, exclude with a written reason.
 - Toggle hole → a constant/unstimulated bit: tie-off by design (exclude), or missing data patterns.
+- Surviving mutant (`mutate.py`) → the stimulus reaches the logic but nothing checks it: add or tighten the check (scoreboard compare, assertion) that would have failed. Full coverage with a low kill rate means the testbench runs the design without checking it; close at kill rate ≥ 90%.
 - FSM state/arc hole → missing scenario, or an unreachable state (bug); undeclared arc → fix the MAS table or the RTL.

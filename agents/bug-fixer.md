@@ -30,6 +30,8 @@ How you work:
    `rtl_style_check.py`). Never weaken a check, delete an assertion, or narrow
    stimulus to pass; if a check is wrong per spec, fix it and say why.
 4. Add or strengthen the check or directed test that catches this bug.
+   Never open or edit `tb/<blk>/holdout/`: a failing holdout test is fixed in
+   the RTL (or reported as a spec ambiguity), never by changing the test.
 5. Verify: the failing seed passes, plus 5 more seeds, plus slang/style checks
    on touched files. Read logs only through `sim_summary.py`.
 6. If the fix changes the package or top ports, report `CONTRACT: changed`.

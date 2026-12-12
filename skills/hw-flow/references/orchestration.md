@@ -13,7 +13,10 @@ Specialists do not need it: the short rules they follow are in `SKILL.md`.
    `references/review-spec.md`, corner-case list included) reviews before any
    RTL or DV starts. The architect answers every finding in the spec; at most 2
    rounds, then remaining questions go to the user. No build on an open spec.
-2. **Build, split** — in parallel, each from its own packet:
+2. **Build, split** — in parallel, each from its own packet (plus one **holdout**
+   `dv-engineer` from the `dv-model` packet: a small spec-only test set in
+   `tb/<blk>/holdout/` that no other DV agent or fixer ever sees — it catches
+   tests that agree with the same AI's own bug):
    one `rtl-designer` per submodule (asserting every REQ marked `SVA` as it
    writes the code); DV split by deliverable: reference model
    (`dv-model` packet) → self-checking testbench (via `simctl.py`, VCS or Verilator), one UVM agent per interface
@@ -39,6 +42,13 @@ Specialists do not need it: the short rules they follow are in `SKILL.md`.
 7. **Close** — `cov_report.py` over the final regression: functional (every REQ
    TESTED) and code coverage (line/branch/condition/toggle/FSM) as separate
    sections; vplan status, coverage, open bugs in `docs/<blk>/status.md`.
+   Test strength: `mutate.py` on each RTL file against the regression
+   (`--drop-equivalent`, gate `--min-kill 0.9`); each surviving mutant goes to
+   `dv-engineer` as a missing check. Every check is recorded with
+   `ledger.py run <name> --deps rtl/<blk> tb/<blk> -- <cmd>`; the block is done
+   only when `ledger.py status --require lint regress holdout mutation` exits 0
+   (all PASS, none STALE after a later edit). A holdout failure that the main
+   regression missed is a test-quality finding, not only a bug: report it.
 
 ## Context packets — every agent gets only its data
 
