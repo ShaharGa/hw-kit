@@ -68,6 +68,9 @@ svg .q{fill:var(--mut);font:11.5px var(--f)}
 svg .ttl{fill:var(--ink);font:600 15px var(--f)}
 svg .hd{fill:var(--mut);font:600 11.5px var(--f)}
 svg .arh{fill:var(--edge)}
+svg .ln.ret{stroke-dasharray:5 4}
+svg .ln.lane{stroke:var(--rule);stroke-dasharray:2 4;stroke-width:1}
+svg .bx.main+text{}
 @media(max-width:960px){.cover-in{grid-template-columns:minmax(0,1fr)}.layout{grid-template-columns:minmax(0,1fr);gap:8px}nav.toc{position:static;border-left:0;padding-left:0;margin-bottom:24px}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 8px}h2{font-size:24px}}
 </style>
@@ -145,6 +148,8 @@ svg .arh{fill:var(--edge)}
 <section id="agents">
 <h2><span class="n">3</span>Agent architecture</h2>
 <p class="lead">One orchestrator plans and delegates. Ten specialists each:</p><ul><li>Own one kind of job.</li><li>Run in their own context with a tool allowlist.</li><li>Return a 25-line handoff.</li></ul>
+<div class="fig" id="d5"></div>
+<ul class="cap"><li>Specialists never message each other. Every request goes down from the orchestrator and every result comes back up to it.</li><li>Anything bigger than a handoff travels as a file: packets, RTL, logs and relay notes.</li></ul>
 <div class="scroll"><table><thead><tr><th>Agent</th><th>Owns</th><th>Writes</th><th>Model</th><th>MCP</th></tr></thead><tbody>
 <tr><td><code>chip-lead</code></td><td>Plan, split, packets, fan-out, gates, status</td><td><code>docs/&lt;blk&gt;/status.md</code></td><td>sonnet</td><td>none</td></tr>
 <tr><td><code>chip-architect</code></td><td>Requirements, architecture, MAS, register map, <code>map.yaml</code></td><td><code>docs/&lt;blk&gt;/</code></td><td>session</td><td>none</td></tr>
@@ -168,6 +173,40 @@ svg .arh{fill:var(--edge)}
 <li>Don't split a job expected to stay under ~40 turns.</li>
 </ul>
 <h3><span class="n">3.4</span>Why allowlists matter</h3><ul><li>Tool definitions are about 85% of an agent's startup context.</li><li>A generic agent loads every tool (measured 69k tokens before any work).</li><li>A kit agent loads only its list.</li><li>Specialists therefore always run as the kit's agent types.</li></ul>
+<h3><span class="n">3.5</span>Communication example</h3>
+<p>One submodule is built, a regression fails, and the failure is fixed. Solid arrows are requests, dashed arrows are replies.</p>
+<div class="fig" id="d6"></div>
+<ol>
+<li>The orchestrator runs <code>context_pack.py designer fifo_ctrl</code>, which writes <code>docs/blk/packets/designer-fifo_ctrl.md</code>.</li>
+<li>It starts an <code>rtl-designer</code> with only the packet path in the prompt.</li>
+<li>The designer reads the packet: its MAS section, REQ text, package types and neighbours' ports.</li>
+<li>It asks <code>hw-tools</code> <code>find_symbol(blk.f, blk_top, wr_ptr)</code> through MCP.</li>
+<li>The server returns the definition, drivers and reads, capped at 6k characters.</li>
+<li>The designer writes <code>rtl/blk/fifo_ctrl.sv</code> and runs <code>slang_check.py</code>, lint and the synth check.</li>
+<li>It returns a 25-line handoff (example below).</li>
+<li>After integration, the orchestrator starts <code>sim-triage</code> on the block regression.</li>
+<li><code>sim-triage</code> calls <code>hw-sim</code> <code>regress</code>, then <code>wait</code>.</li>
+<li>The server replies with a compact result: 2 failing seeds, one signature, bucket B1.</li>
+<li>The handoff names the bucket: <code>OPEN: B1 seed 42 rtl/blk/fifo_ctrl.sv:88</code>.</li>
+<li>The orchestrator runs <code>context_pack.py fixer B1</code>.</li>
+<li>It starts a fresh <code>bug-fixer</code> with the fixer packet path.</li>
+<li>The fixer changes the RTL, adds the check that catches the bug and re-runs seed 42 plus a short regression.</li>
+<li>Its handoff reports the fix. The orchestrator moves on to the timing gate.</li>
+</ol>
+<p class="k">Example handoff (step 7)</p>
+<pre>STATUS: done
+FILES: rtl/blk/fifo_ctrl.sv
+CHECKS:
+  slang_check.py -> 0 err 0 warn
+  rtl_style_check.py -> clean
+  verilator --lint-only -Wall -> clean
+  yosys synth -> 0 latches, 212 cells
+KEY FACTS:
+  - wr_ptr and rd_ptr are DEPTH+1 bits wide, full = MSBs differ
+  - almost_full asserts at DEPTH-2 (REQ-BLK-014)
+  - no reset on the data array (PPA rule 2)
+OPEN: none
+NEXT: rtl-integrator can wire fifo_ctrl</pre>
 </section>
 
 <section id="flow">
@@ -441,5 +480,39 @@ document.getElementById('d1').innerHTML = d1;
 document.getElementById('d2').innerHTML = d2;
 document.getElementById('d3').innerHTML = d3;
 document.getElementById('d4').innerHTML = d4;
+const d5 = svg(560, 'Agent hierarchy', [
+  T(24, 30, 'One orchestrator, ten specialists, files as the bus', 'ttl'),
+  cardC(290, 44, 180, 44, 'You', []),
+  P('M380 88V112'),
+  cardC(190, 112, 380, 64, 'Orchestrator', ['main session or chip-lead', 'plans, builds packets, runs gates'], true),
+  P('M380 176V200'), `<path d="M107 200H653" class="ln"/>`, ...[107, 289, 471, 653].map(x => P(`M${x} 200V216`)),
+  T(392, 196, 'packets down, 25-line handoffs up', 'q'),
+  ...[[24, 'Spec', [['chip-architect', 'session model']]],
+      [206, 'Build', [['rtl-designer x N', 'one per submodule'], ['rtl-integrator', 'top + filelist'], ['dv-engineer x M', 'one per deliverable'], ['holdout writer', 'spec only']]],
+      [388, 'Run and fix', [['sim-runner', 'haiku'], ['sim-triage', 'sonnet'], ['bug-fixer x K', 'one per bucket']]],
+      [570, 'Close', [['timing-fixer x T', 'one per cluster'], ['rtl-reviewer x D', 'one per dimension']]]
+     ].map(([x, name, ms]) => `<rect x="${x}" y="216" width="166" height="${44 + ms.length * 52}" rx="8" class="bandr"/>` + T(x + 12, 238, name, 't') +
+        ms.map(([a, b], i) => card(x + 10, 250 + i * 52, 146, 44, a, [b]).replace(/y="(\d+(\.\d+)?)" class="s"/, (m, y) => `y="${+y - 4}" class="s"`)).join('')),
+  ...[107, 289, 471, 653].map(x => P(`M${x} ${x === 289 ? 468 : x === 471 ? 416 : x === 653 ? 364 : 312}V488`)),
+  R(24, 488, 712, 48) + T(380, 510, 'Project files: docs/blk (packets, relay notes), rtl/blk, tb/blk, reports/', 's', 'middle') + T(380, 526, 'specialists read and write here and never message each other', 'q', 'middle')
+].join(''));
+
+const lanes = [['Orchestrator', 70], ['Files', 200], ['rtl-designer', 330], ['sim-triage', 460], ['bug-fixer', 590], ['MCP servers', 700]];
+const X = Object.fromEntries(lanes.map(([n, x]) => [n, x]));
+const msgs = [
+  ['Orchestrator', 'Files', '1 build packet'], ['Orchestrator', 'rtl-designer', '2 spawn + packet path'], ['rtl-designer', 'Files', '3 read packet'],
+  ['rtl-designer', 'MCP servers', '4 find_symbol'], ['MCP servers', 'rtl-designer', '5 drivers, reads', 1], ['rtl-designer', 'Files', '6 write RTL'],
+  ['rtl-designer', 'Orchestrator', '7 handoff: done', 1], ['Orchestrator', 'sim-triage', '8 spawn: regress'], ['sim-triage', 'MCP servers', '9 regress + wait'],
+  ['MCP servers', 'sim-triage', '10 bucket B1', 1], ['sim-triage', 'Orchestrator', '11 handoff: OPEN B1', 1], ['Orchestrator', 'Files', '12 fixer packet'],
+  ['Orchestrator', 'bug-fixer', '13 spawn + packet'], ['bug-fixer', 'Files', '14 fix + new check'], ['bug-fixer', 'Orchestrator', '15 handoff: done', 1]];
+const top = 92, step = 30, H = top + msgs.length * step + 24;
+const d6 = svg(H, 'Communication example', [
+  T(24, 30, 'Build, fail, fix: who talks to whom', 'ttl'),
+  ...lanes.map(([n, x]) => `<rect x="${x - 52}" y="44" width="104" height="30" rx="8" class="bx${n === 'Orchestrator' ? ' main' : ''}"/>` + T(x, 64, n, 's', 'middle') + `<path d="M${x} 74V${H - 12}" class="ln lane"/>`),
+  ...msgs.map(([a, b, l, ret], i) => { const y = top + 8 + i * step, x1 = X[a], x2 = X[b], d = x2 > x1 ? -5 : 5;
+    return `<path d="M${x1} ${y}H${x2 + d}" class="ln${ret ? ' ret' : ''}" marker-end="url(#ar)"/>` + T((x1 + x2) / 2, y - 5, l, 'q', 'middle'); })
+].join(''));
+document.getElementById('d5').innerHTML = d5;
+document.getElementById('d6').innerHTML = d6;
 }
 </script>
