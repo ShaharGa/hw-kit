@@ -1,0 +1,9 @@
+The module NV_NVDLA_CVIF_WRITE_IG_CVT_pipe_p3 is a two-stage pipe (a skid buffer followed by a bubble-collapsing pipeline register) with no parameters. Its ports are, in order: input nvdla_core_clk, input nvdla_core_rstn (active-low asynchronous reset), input axi_cmd_pd (70 bits), input axi_cmd_vld, input cvif2noc_axi_aw_awready, output axi_aw_pd (70 bits), output axi_cmd_rdy, and output cvif2noc_axi_aw_awvalid. All one-bit unless stated. axi_cmd_vld, axi_cmd_pd and axi_cmd_rdy form the upstream valid/data/ready handshake; cvif2noc_axi_aw_awvalid, axi_aw_pd and cvif2noc_axi_aw_awready the downstream one.
+
+State elements: a skid-valid flag SV, a skid-ready flag RF, the registered output axi_cmd_rdy, and a pipe-valid flag PV, all updated on the rising clock edge and reset asynchronously (SV to 0, RF to 1, axi_cmd_rdy to 1, PV to 0); and two 70-bit data registers, the skid data SD and the pipe data PD, which have no reset.
+
+Combinational signals: the pipe can accept, call it PR, when cvif2noc_axi_aw_awready is 1 or PV is 0. A catch occurs when axi_cmd_vld is 1, RF is 1 and PR is 0. The skid ready value SR is PR when SV is 1, and otherwise the inverse of catch. The skid stage presents valid SPV and data SPD: when RF is 1 these are axi_cmd_vld and axi_cmd_pd; when RF is 0 they are SV and SD.
+
+On each clock edge out of reset: SV becomes the inverse of PR if SV was 1, otherwise it becomes catch. RF and axi_cmd_rdy both load SR (so they always hold equal values). SD loads axi_cmd_pd when catch is 1 and otherwise holds. PV loads SPV when PR is 1 and otherwise becomes 1 (holds its set value). PD loads SPD when PR and SPV are both 1 and otherwise holds.
+
+Outputs: cvif2noc_axi_aw_awvalid equals PV and axi_aw_pd equals PD, both directly from the registers; axi_cmd_rdy is the register described above. The verification assertion blocks in the source have no functional effect.

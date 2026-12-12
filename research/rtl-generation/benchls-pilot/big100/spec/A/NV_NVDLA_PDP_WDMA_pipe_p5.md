@@ -1,0 +1,11 @@
+# NV_NVDLA_PDP_WDMA_pipe_p5
+
+The module NV_NVDLA_PDP_WDMA_pipe_p5 is a valid/ready pipeline stage for a 515-bit payload, made of a skid buffer on the input side followed by a bubble-collapsing pipe register on the output side. It has no parameters. Inputs: nvdla_core_clk_orig (clock), nvdla_core_rstn (active-low asynchronous reset), cv_int_wr_req_pd_d0 (515-bit upstream payload), cv_int_wr_req_valid_d0 (upstream valid, 1 bit) and cv_int_wr_req_ready_d1 (downstream ready, 1 bit). Outputs: cv_int_wr_req_pd_d1 (515-bit downstream payload), cv_int_wr_req_valid_d1 (downstream valid) and cv_int_wr_req_ready_d0 (upstream ready, which is itself a register).
+
+State: skid_valid (1 bit), skid_ready_flop (1 bit), the registered output cv_int_wr_req_ready_d0, skid_data (515 bits), pipe_valid (1 bit) and pipe_data (515 bits). On reset, skid_valid and pipe_valid become 0 while skid_ready_flop and cv_int_wr_req_ready_d0 become 1. The data registers skid_data and pipe_data are never reset and have no initial value. All registers update on the rising edge of nvdla_core_clk_orig.
+
+Second (pipe) stage readiness: ready_bc is cv_int_wr_req_ready_d1 OR NOT pipe_valid.
+
+First (skid) stage. Combinationally, catch is cv_int_wr_req_valid_d0 AND skid_ready_flop AND NOT ready_bc. skid_ready is ready_bc when skid_valid is 1, and NOT catch when skid_valid is 0. On each clock edge out of reset: skid_valid becomes NOT ready_bc if skid_valid was 1, otherwise it becomes catch; skid_ready_flop becomes skid_ready; cv_int_wr_req_ready_d0 becomes skid_ready. skid_data is loaded with cv_int_wr_req_pd_d0 when catch is 1 and otherwise holds. The skid stage output is selected combinationally: when skid_ready_flop is 1, the intermediate valid sv equals cv_int_wr_req_valid_d0 and the intermediate data sd equals cv_int_wr_req_pd_d0; when skid_ready_flop is 0, sv equals skid_valid and sd equals skid_data.
+
+Pipe stage. On each clock edge out of reset, pipe_valid becomes sv if ready_bc is 1, otherwise it becomes (stays) 1. pipe_data is loaded with sd when ready_bc and sv are both 1, and otherwise holds. The outputs are cv_int_wr_req_valid_d1 equal to pipe_valid and cv_int_wr_req_pd_d1 equal to pipe_data. Assertion code in the source is simulation-only and has no functional effect.

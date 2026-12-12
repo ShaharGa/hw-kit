@@ -1,0 +1,9 @@
+The module NV_NVDLA_MCIF_READ_EG_pipe_p7 is a valid/ready pipeline stage consisting of a skid buffer followed by a bubble-collapsing output register, carrying a 514-bit payload. It has no parameters and no assertion logic that affects behaviour. Inputs are nvdla_core_clk (1 bit), nvdla_core_rstn (1 bit, active-low asynchronous reset), dma5_pd (514 bits), dma5_vld (1 bit) and mcif2sdp_b_rd_rsp_ready (1 bit). Outputs are dma5_rdy (1 bit), mcif2sdp_b_rd_rsp_pd (514 bits) and mcif2sdp_b_rd_rsp_valid (1 bit).
+
+All registers update on the rising edge of nvdla_core_clk. Control registers are reset while nvdla_core_rstn is low: skid_valid to 0, skid_ready_flop to 1, the dma5_rdy output register to 1, and pipe_valid to 0. The two 514-bit data registers, skid_data and pipe_data, have no reset.
+
+Combinational signals: pipe_ready_bc is 1 when mcif2sdp_b_rd_rsp_ready is 1 or pipe_valid is 0. skid_catch is 1 when dma5_vld is 1, skid_ready_flop is 1 and pipe_ready_bc is 0. skid_ready equals pipe_ready_bc when skid_valid is 1, and equals the inverse of skid_catch when skid_valid is 0. The skid output valid equals dma5_vld when skid_ready_flop is 1 and skid_valid otherwise; the skid output data equals dma5_pd when skid_ready_flop is 1 and skid_data otherwise.
+
+On each clock edge: skid_valid becomes the inverse of pipe_ready_bc if skid_valid is 1, otherwise it becomes skid_catch. skid_ready_flop and dma5_rdy both load skid_ready. skid_data loads dma5_pd when skid_catch is 1 and otherwise holds. pipe_valid loads the skid output valid when pipe_ready_bc is 1 and is set to 1 otherwise. pipe_data loads the skid output data when pipe_ready_bc and the skid output valid are both 1, and otherwise holds.
+
+The output mcif2sdp_b_rd_rsp_valid equals pipe_valid and mcif2sdp_b_rd_rsp_pd equals pipe_data. dma5_rdy is the registered value described above.

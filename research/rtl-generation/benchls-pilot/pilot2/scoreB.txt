@@ -1,0 +1,11 @@
+pcie_ptile_cfg | sequ | S1 | EQUIVALENT
+NV_NVDLA_SDP_WDMA_DMAIF_pipe_p3 | sequ | S1 | EQUIVALENT
+NV_NVDLA_CVIF_READ_IG_ARB_pipe_p4 | sequ | S1 | EQUIVALENT
+lfsr | comb | S1 | EQUIVALENT
+rtlpp_04539 | sequ | S4 | EQUIVALENT
+rtlpp_02126 | sequ | S4 | BOUNDED(20)
+rtlpp_04687 | sequ | S4 | BOUNDED(20)
+rtlpp_03571 | sequ | S4 | BOUNDED(20)
+rtlpp_00544 | comb | S4 | EQUIVALENT
+autovcoder_075278 | sequ | S3 | EQUIVALENT
+arm B: 10/10 pass (EQUIVALENT or BOUNDED)

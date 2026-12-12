@@ -1,0 +1,7 @@
+# autovcoder_023379
+
+The module autovcoder_023379 counts how often four particular hexadecimal digits occur among the seven 4-bit nibbles of an input word, over a fixed 14-cycle sequence after reset. It has no parameters. Inputs: CLK (1 bit), nRST (1 bit, active-low asynchronous reset) and CHARACTER_IN (28 bits). Output: FREQUENT_OUT (16 bits).
+
+Registers: a 12-bit step counter cnt, a 4-bit register ch and four 4-bit counters f1, f2, f3 and f4. When nRST is 0, cnt becomes 1 and ch and f1 to f4 become 0. FREQUENT_OUT is f4 in bits 15..12, f3 in bits 11..8, f2 in bits 7..4 and f1 in bits 3..0.
+
+On each rising edge of CLK with nRST high, if cnt is less than 15, cnt increments by 1 and an action is taken according to the old value of cnt; if cnt is 15 or more nothing changes at all, so the module freezes after the sequence. Number the nibbles of CHARACTER_IN as nibble 0 for bits 3..0 up to nibble 6 for bits 27..24. When cnt is odd, 2k plus 1 for k from 0 to 6, ch is loaded with nibble k. When cnt is even, 2k plus 2 for k from 0 to 6, ch is again loaded with nibble k (the current value of the input, sampled again), and simultaneously the old value of ch is tallied: if old ch is hexadecimal A then f1 increments, if B then f2 increments, if C then f3 increments, if D then f4 increments, and for any other value no counter changes. The counters wrap modulo 16. Thus the value tallied at step 2k plus 2 is nibble k as it was sampled at step 2k plus 1.

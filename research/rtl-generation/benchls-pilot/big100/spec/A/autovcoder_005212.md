@@ -1,0 +1,7 @@
+The module autovcoder_005212 generates DDR on-die-termination enables. Its parameters are DWIDTH_RATIO equal to 2 (full rate), TCL_BUS_WIDTH equal to 4 and CAS_WR_LAT_BUS_WIDTH equal to 4. Inputs are ctl_clk (1 bit), ctl_reset_n (1 bit, active-low asynchronous reset), mem_tcl (4 bits), mem_cas_wr_lat (4 bits), do_write (1 bit) and do_read (1 bit). Outputs are int_odt_l and int_odt_h (1 bit each).
+
+All registers update on the rising edge of ctl_clk and are cleared to zero immediately while ctl_reset_n is low. A 4-bit register diff loads mem_tcl minus mem_cas_wr_lat, computed modulo 16, every cycle. A 1-bit register do_read_r loads do_read every cycle. The effective read request is do_read_r when diff, as an unsigned number, is greater than 1, and is the live do_read otherwise.
+
+A 3-bit write counter behaves as follows each cycle: if do_write is 1 it becomes 1; otherwise if it equals 4 it becomes 0; otherwise if it is non-zero it increments by one (wrapping in 3 bits); otherwise it stays 0. A 3-bit read counter behaves identically, except that it is started by the effective read request instead of do_write.
+
+A 1-bit register odt is loaded each cycle with 1 if do_write is 1, or the effective read request is 1, or either counter is non-zero (using the values before the edge), and with 0 otherwise. Because this is the full-rate configuration, both outputs int_odt_l and int_odt_h are simply equal to odt.

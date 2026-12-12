@@ -30,7 +30,8 @@ Models: `sim-runner` runs on `haiku` (low effort, pure runs); `chip-lead` and `s
 
 **Orchestrator** (main conversation or `chip-lead`): read `references/orchestration.md`
 before planning — the flow, context packets, work splitting and relay, time and cost
-rules, and the RTL ↔ DV contract protocol live there.
+rules, and the RTL ↔ DV contract protocol live there. For people, the whole system with
+block diagrams is in `references/architecture-spec.html` (open it in a browser).
 
 **Specialists** follow only these, from that file:
 - **Relay:** soft limit ~40 tool calls for design work, ~80 for mechanical work (runs,

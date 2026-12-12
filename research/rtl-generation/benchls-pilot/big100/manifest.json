@@ -1,0 +1,1379 @@
+[
+ {
+  "id": "axis_register",
+  "top": "axis_register",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 233,
+  "main": "axis_register.v",
+  "files": [
+   "axis_register.v",
+   "lib.v"
+  ],
+  "cap": 6362,
+  "batch": 0
+ },
+ {
+  "id": "rtlpp_05399",
+  "top": "rtlpp_05399",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 212,
+  "main": "rtlpp_05399.v",
+  "files": [
+   "lib.v",
+   "rtlpp_05399.v"
+  ],
+  "cap": 5749,
+  "batch": 1
+ },
+ {
+  "id": "crc32_dat56_flat",
+  "top": "crc32_dat56_flat",
+  "type": "combinational",
+  "src": "S1",
+  "loc": 217,
+  "main": "crc32_dat56_flat.v",
+  "files": [
+   "crc32_dat56_flat.v",
+   "lib.v"
+  ],
+  "cap": 9015,
+  "batch": 2
+ },
+ {
+  "id": "rtlpp_05528",
+  "top": "rtlpp_05528",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 208,
+  "main": "rtlpp_05528.v",
+  "files": [
+   "lib.v",
+   "rtlpp_05528.v"
+  ],
+  "cap": 3435,
+  "batch": 3
+ },
+ {
+  "id": "udp_ip_rx_64",
+  "top": "udp_ip_rx_64",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 529,
+  "main": "udp_ip_rx_64.v",
+  "files": [
+   "lib.v",
+   "udp_ip_rx_64.v"
+  ],
+  "cap": 14753,
+  "batch": 4
+ },
+ {
+  "id": "rtlpp_06554",
+  "top": "rtlpp_06554",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 202,
+  "main": "rtlpp_06554.v",
+  "files": [
+   "lib.v",
+   "rtlpp_06554.v"
+  ],
+  "cap": 5821,
+  "batch": 0
+ },
+ {
+  "id": "axis_pipeline_fifo",
+  "top": "axis_pipeline_fifo",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 229,
+  "main": "axis_pipeline_fifo.v",
+  "files": [
+   "axis_pipeline_fifo.v",
+   "lib.v"
+  ],
+  "cap": 7406,
+  "batch": 1
+ },
+ {
+  "id": "autovcoder_079381",
+  "top": "autovcoder_079381",
+  "type": "combinational",
+  "src": "S3",
+  "loc": 239,
+  "main": "autovcoder_079381.v",
+  "files": [
+   "autovcoder_079381.v"
+  ],
+  "cap": 3019,
+  "batch": 2
+ },
+ {
+  "id": "rtlpp_11061",
+  "top": "rtlpp_11061",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 216,
+  "main": "rtlpp_11061.v",
+  "files": [
+   "lib.v",
+   "rtlpp_11061.v"
+  ],
+  "cap": 5037,
+  "batch": 3
+ },
+ {
+  "id": "xcvr_ctrl",
+  "top": "xcvr_ctrl",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 233,
+  "main": "xcvr_ctrl.v",
+  "files": [
+   "lib.v",
+   "xcvr_ctrl.v"
+  ],
+  "cap": 5527,
+  "batch": 4
+ },
+ {
+  "id": "rtlpp_06242",
+  "top": "rtlpp_06242",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 211,
+  "main": "rtlpp_06242.v",
+  "files": [
+   "lib.v",
+   "rtlpp_06242.v"
+  ],
+  "cap": 6145,
+  "batch": 0
+ },
+ {
+  "id": "NV_NVDLA_MCIF_READ_EG_pipe_p3",
+  "top": "NV_NVDLA_MCIF_READ_EG_pipe_p3",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 202,
+  "main": "NV_NVDLA_MCIF_READ_EG_pipe_p3.v",
+  "files": [
+   "NV_NVDLA_MCIF_READ_EG_pipe_p3.v",
+   "lib.v"
+  ],
+  "cap": 3747,
+  "batch": 1
+ },
+ {
+  "id": "rtlpp_00967",
+  "top": "rtlpp_00967",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 217,
+  "main": "rtlpp_00967.v",
+  "files": [
+   "lib.v",
+   "rtlpp_00967.v"
+  ],
+  "cap": 5195,
+  "batch": 2
+ },
+ {
+  "id": "arp_eth_tx",
+  "top": "arp_eth_tx",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 333,
+  "main": "arp_eth_tx.v",
+  "files": [
+   "arp_eth_tx.v",
+   "lib.v"
+  ],
+  "cap": 8993,
+  "batch": 3
+ },
+ {
+  "id": "rtlpp_10673",
+  "top": "rtlpp_10673",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 202,
+  "main": "rtlpp_10673.v",
+  "files": [
+   "lib.v",
+   "rtlpp_10673.v"
+  ],
+  "cap": 5658,
+  "batch": 4
+ },
+ {
+  "id": "NV_NVDLA_CVIF_READ_EG_pipe_p4",
+  "top": "NV_NVDLA_CVIF_READ_EG_pipe_p4",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 202,
+  "main": "NV_NVDLA_CVIF_READ_EG_pipe_p4.v",
+  "files": [
+   "NV_NVDLA_CVIF_READ_EG_pipe_p4.v",
+   "lib.v"
+  ],
+  "cap": 3747,
+  "batch": 0
+ },
+ {
+  "id": "rtlpp_07037",
+  "top": "rtlpp_07037",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 214,
+  "main": "rtlpp_07037.v",
+  "files": [
+   "lib.v",
+   "rtlpp_07037.v"
+  ],
+  "cap": 3717,
+  "batch": 1
+ },
+ {
+  "id": "NV_NVDLA_MCIF_READ_IG_ARB_pipe_p3",
+  "top": "NV_NVDLA_MCIF_READ_IG_ARB_pipe_p3",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 202,
+  "main": "NV_NVDLA_MCIF_READ_IG_ARB_pipe_p3.v",
+  "files": [
+   "NV_NVDLA_MCIF_READ_IG_ARB_pipe_p3.v",
+   "lib.v"
+  ],
+  "cap": 3811,
+  "batch": 2
+ },
+ {
+  "id": "rtlpp_04903",
+  "top": "rtlpp_04903",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 217,
+  "main": "rtlpp_04903.v",
+  "files": [
+   "lib.v",
+   "rtlpp_04903.v"
+  ],
+  "cap": 3684,
+  "batch": 3
+ },
+ {
+  "id": "NV_NVDLA_CVIF_WRITE_IG_CVT_pipe_p3",
+  "top": "NV_NVDLA_CVIF_WRITE_IG_CVT_pipe_p3",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 202,
+  "main": "NV_NVDLA_CVIF_WRITE_IG_CVT_pipe_p3.v",
+  "files": [
+   "NV_NVDLA_CVIF_WRITE_IG_CVT_pipe_p3.v",
+   "lib.v"
+  ],
+  "cap": 3793,
+  "batch": 4
+ },
+ {
+  "id": "rtlpp_10942",
+  "top": "rtlpp_10942",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 209,
+  "main": "rtlpp_10942.v",
+  "files": [
+   "lib.v",
+   "rtlpp_10942.v"
+  ],
+  "cap": 6079,
+  "batch": 0
+ },
+ {
+  "id": "axi_ad7616_pif",
+  "top": "axi_ad7616_pif",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 277,
+  "main": "axi_ad7616_pif.v",
+  "files": [
+   "axi_ad7616_pif.v",
+   "lib.v"
+  ],
+  "cap": 5379,
+  "batch": 1
+ },
+ {
+  "id": "autovcoder_003059",
+  "top": "autovcoder_003059",
+  "type": "combinational",
+  "src": "S3",
+  "loc": 244,
+  "main": "autovcoder_003059.v",
+  "files": [
+   "autovcoder_003059.v"
+  ],
+  "cap": 2531,
+  "batch": 2
+ },
+ {
+  "id": "rtlpp_01320",
+  "top": "rtlpp_01320",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 204,
+  "main": "rtlpp_01320.v",
+  "files": [
+   "lib.v",
+   "rtlpp_01320.v"
+  ],
+  "cap": 5162,
+  "batch": 3
+ },
+ {
+  "id": "NV_NVDLA_PDP_RDMA_IG_pipe_p3",
+  "top": "NV_NVDLA_PDP_RDMA_IG_pipe_p3",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 202,
+  "main": "NV_NVDLA_PDP_RDMA_IG_pipe_p3.v",
+  "files": [
+   "NV_NVDLA_PDP_RDMA_IG_pipe_p3.v",
+   "lib.v"
+  ],
+  "cap": 4056,
+  "batch": 4
+ },
+ {
+  "id": "rtlpp_03746",
+  "top": "rtlpp_03746",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 251,
+  "main": "rtlpp_03746.v",
+  "files": [
+   "lib.v",
+   "rtlpp_03746.v"
+  ],
+  "cap": 7445,
+  "batch": 0
+ },
+ {
+  "id": "serv_compdec",
+  "top": "serv_compdec",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 223,
+  "main": "serv_compdec.v",
+  "files": [
+   "lib.v",
+   "serv_compdec.v"
+  ],
+  "cap": 4041,
+  "batch": 1
+ },
+ {
+  "id": "rtlpp_06275",
+  "top": "rtlpp_06275",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 216,
+  "main": "rtlpp_06275.v",
+  "files": [
+   "lib.v",
+   "rtlpp_06275.v"
+  ],
+  "cap": 5921,
+  "batch": 2
+ },
+ {
+  "id": "udp_ip_tx_64",
+  "top": "udp_ip_tx_64",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 518,
+  "main": "udp_ip_tx_64.v",
+  "files": [
+   "lib.v",
+   "udp_ip_tx_64.v"
+  ],
+  "cap": 14490,
+  "batch": 3
+ },
+ {
+  "id": "rtlpp_08194",
+  "top": "rtlpp_08194",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 213,
+  "main": "rtlpp_08194.v",
+  "files": [
+   "lib.v",
+   "rtlpp_08194.v"
+  ],
+  "cap": 5734,
+  "batch": 4
+ },
+ {
+  "id": "NV_NVDLA_CVIF_READ_IG_ARB_pipe_p8",
+  "top": "NV_NVDLA_CVIF_READ_IG_ARB_pipe_p8",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 202,
+  "main": "NV_NVDLA_CVIF_READ_IG_ARB_pipe_p8.v",
+  "files": [
+   "NV_NVDLA_CVIF_READ_IG_ARB_pipe_p8.v",
+   "lib.v"
+  ],
+  "cap": 3813,
+  "batch": 0
+ },
+ {
+  "id": "rtlpp_09110",
+  "top": "rtlpp_09110",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 270,
+  "main": "rtlpp_09110.v",
+  "files": [
+   "lib.v",
+   "rtlpp_09110.v"
+  ],
+  "cap": 7133,
+  "batch": 1
+ },
+ {
+  "id": "rtlpp_10320",
+  "top": "rtlpp_10320",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 210,
+  "main": "rtlpp_10320.v",
+  "files": [
+   "lib.v",
+   "rtlpp_10320.v"
+  ],
+  "cap": 4314,
+  "batch": 2
+ },
+ {
+  "id": "NV_NVDLA_MCIF_READ_EG_pipe_p7",
+  "top": "NV_NVDLA_MCIF_READ_EG_pipe_p7",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 202,
+  "main": "NV_NVDLA_MCIF_READ_EG_pipe_p7.v",
+  "files": [
+   "NV_NVDLA_MCIF_READ_EG_pipe_p7.v",
+   "lib.v"
+  ],
+  "cap": 3775,
+  "batch": 3
+ },
+ {
+  "id": "rtlpp_06320",
+  "top": "rtlpp_06320",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 211,
+  "main": "rtlpp_06320.v",
+  "files": [
+   "lib.v",
+   "rtlpp_06320.v"
+  ],
+  "cap": 6151,
+  "batch": 4
+ },
+ {
+  "id": "NV_NVDLA_SDP_MRDMA_IG_pipe_p4",
+  "top": "NV_NVDLA_SDP_MRDMA_IG_pipe_p4",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 202,
+  "main": "NV_NVDLA_SDP_MRDMA_IG_pipe_p4.v",
+  "files": [
+   "NV_NVDLA_SDP_MRDMA_IG_pipe_p4.v",
+   "lib.v"
+  ],
+  "cap": 4057,
+  "batch": 0
+ },
+ {
+  "id": "rtlpp_00534",
+  "top": "rtlpp_00534",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 227,
+  "main": "rtlpp_00534.v",
+  "files": [
+   "lib.v",
+   "rtlpp_00534.v"
+  ],
+  "cap": 6461,
+  "batch": 1
+ },
+ {
+  "id": "NV_NVDLA_PDP_WDMA_pipe_p5",
+  "top": "NV_NVDLA_PDP_WDMA_pipe_p5",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 202,
+  "main": "NV_NVDLA_PDP_WDMA_pipe_p5.v",
+  "files": [
+   "NV_NVDLA_PDP_WDMA_pipe_p5.v",
+   "lib.v"
+  ],
+  "cap": 4107,
+  "batch": 2
+ },
+ {
+  "id": "rtlpp_06308",
+  "top": "rtlpp_06308",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 216,
+  "main": "rtlpp_06308.v",
+  "files": [
+   "lib.v",
+   "rtlpp_06308.v"
+  ],
+  "cap": 6219,
+  "batch": 3
+ },
+ {
+  "id": "mqnic_l2_ingress",
+  "top": "mqnic_l2_ingress",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 206,
+  "main": "mqnic_l2_ingress.v",
+  "files": [
+   "lib.v",
+   "mqnic_l2_ingress.v"
+  ],
+  "cap": 3781,
+  "batch": 4
+ },
+ {
+  "id": "FP_SUM_BLOCK_pipe_p7",
+  "top": "FP_SUM_BLOCK_pipe_p7",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 156,
+  "main": "FP_SUM_BLOCK_pipe_p7.v",
+  "files": [
+   "FP_SUM_BLOCK_pipe_p7.v",
+   "lib.v"
+  ],
+  "cap": 2849,
+  "batch": 0
+ },
+ {
+  "id": "origen_104351",
+  "top": "origen_104351",
+  "type": "sequential",
+  "src": "S2",
+  "loc": 103,
+  "main": "origen_104351.v",
+  "files": [
+   "origen_104351.v"
+  ],
+  "cap": 1704,
+  "batch": 1
+ },
+ {
+  "id": "rtlpp_10857",
+  "top": "rtlpp_10857",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 116,
+  "main": "rtlpp_10857.v",
+  "files": [
+   "lib.v",
+   "rtlpp_10857.v"
+  ],
+  "cap": 2530,
+  "batch": 2
+ },
+ {
+  "id": "mg_05938",
+  "top": "mg_05938",
+  "type": "sequential",
+  "src": "S5",
+  "loc": 116,
+  "main": "mg_05938.v",
+  "files": [
+   "lib.v",
+   "mg_05938.v"
+  ],
+  "cap": 1689,
+  "batch": 3
+ },
+ {
+  "id": "transmitter",
+  "top": "transmitter",
+  "type": "sequential",
+  "src": "UNKNOWN",
+  "loc": 123,
+  "main": "transmitter.v",
+  "files": [
+   "lib.v",
+   "transmitter.v"
+  ],
+  "cap": 1372,
+  "batch": 4
+ },
+ {
+  "id": "NV_NVDLA_MCIF_WRITE_IG_SPT_pipe_p1",
+  "top": "NV_NVDLA_MCIF_WRITE_IG_SPT_pipe_p1",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 156,
+  "main": "NV_NVDLA_MCIF_WRITE_IG_SPT_pipe_p1.v",
+  "files": [
+   "NV_NVDLA_MCIF_WRITE_IG_SPT_pipe_p1.v",
+   "lib.v"
+  ],
+  "cap": 2641,
+  "batch": 0
+ },
+ {
+  "id": "origen_128166",
+  "top": "origen_128166",
+  "type": "sequential",
+  "src": "S2",
+  "loc": 109,
+  "main": "origen_128166.v",
+  "files": [
+   "origen_128166.v"
+  ],
+  "cap": 2198,
+  "batch": 1
+ },
+ {
+  "id": "rtlpp_04161",
+  "top": "rtlpp_04161",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 134,
+  "main": "rtlpp_04161.v",
+  "files": [
+   "lib.v",
+   "rtlpp_04161.v"
+  ],
+  "cap": 2432,
+  "batch": 2
+ },
+ {
+  "id": "mg_08758",
+  "top": "mg_08758",
+  "type": "sequential",
+  "src": "S5",
+  "loc": 155,
+  "main": "mg_08758.v",
+  "files": [
+   "lib.v",
+   "mg_08758.v"
+  ],
+  "cap": 2726,
+  "batch": 3
+ },
+ {
+  "id": "uart_tx",
+  "top": "uart_tx",
+  "type": "sequential",
+  "src": "UNKNOWN",
+  "loc": 134,
+  "main": "uart_tx.v",
+  "files": [
+   "lib.v",
+   "uart_tx.v"
+  ],
+  "cap": 1940,
+  "batch": 4
+ },
+ {
+  "id": "cordic",
+  "top": "cordic",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 158,
+  "main": "cordic.v",
+  "files": [
+   "cordic.v",
+   "lib.v"
+  ],
+  "cap": 2700,
+  "batch": 0
+ },
+ {
+  "id": "origen_172412",
+  "top": "origen_172412",
+  "type": "combinational",
+  "src": "S2",
+  "loc": 123,
+  "main": "origen_172412.v",
+  "files": [
+   "origen_172412.v"
+  ],
+  "cap": 1951,
+  "batch": 1
+ },
+ {
+  "id": "rtlpp_08086",
+  "top": "rtlpp_08086",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 111,
+  "main": "rtlpp_08086.v",
+  "files": [
+   "lib.v",
+   "rtlpp_08086.v"
+  ],
+  "cap": 2004,
+  "batch": 2
+ },
+ {
+  "id": "mg_03236",
+  "top": "mg_03236",
+  "type": "sequential",
+  "src": "S5",
+  "loc": 102,
+  "main": "mg_03236.v",
+  "files": [
+   "lib.v",
+   "mg_03236.v"
+  ],
+  "cap": 1825,
+  "batch": 3
+ },
+ {
+  "id": "autovcoder_117412",
+  "top": "autovcoder_117412",
+  "type": "combinational",
+  "src": "S3",
+  "loc": 157,
+  "main": "autovcoder_117412.v",
+  "files": [
+   "autovcoder_117412.v"
+  ],
+  "cap": 2401,
+  "batch": 4
+ },
+ {
+  "id": "rtlpp_06824",
+  "top": "rtlpp_06824",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 121,
+  "main": "rtlpp_06824.v",
+  "files": [
+   "lib.v",
+   "rtlpp_06824.v"
+  ],
+  "cap": 1674,
+  "batch": 0
+ },
+ {
+  "id": "mg_07184",
+  "top": "mg_07184",
+  "type": "combinational",
+  "src": "S5",
+  "loc": 110,
+  "main": "mg_07184.v",
+  "files": [
+   "lib.v",
+   "mg_07184.v"
+  ],
+  "cap": 2217,
+  "batch": 1
+ },
+ {
+  "id": "fec_rot_32",
+  "top": "fec_rot_32",
+  "type": "combinational",
+  "src": "S1",
+  "loc": 124,
+  "main": "fec_rot_32.v",
+  "files": [
+   "fec_rot_32.v",
+   "lib.v"
+  ],
+  "cap": 2563,
+  "batch": 2
+ },
+ {
+  "id": "origen_218264",
+  "top": "origen_218264",
+  "type": "sequential",
+  "src": "S2",
+  "loc": 171,
+  "main": "origen_218264.v",
+  "files": [
+   "origen_218264.v"
+  ],
+  "cap": 2928,
+  "batch": 3
+ },
+ {
+  "id": "autovcoder_032479",
+  "top": "autovcoder_032479",
+  "type": "combinational",
+  "src": "S3",
+  "loc": 129,
+  "main": "autovcoder_032479.v",
+  "files": [
+   "autovcoder_032479.v"
+  ],
+  "cap": 1891,
+  "batch": 4
+ },
+ {
+  "id": "rtlpp_00577",
+  "top": "rtlpp_00577",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 171,
+  "main": "rtlpp_00577.v",
+  "files": [
+   "lib.v",
+   "rtlpp_00577.v"
+  ],
+  "cap": 3226,
+  "batch": 0
+ },
+ {
+  "id": "mg_00937",
+  "top": "mg_00937",
+  "type": "sequential",
+  "src": "S5",
+  "loc": 107,
+  "main": "mg_00937.v",
+  "files": [
+   "lib.v",
+   "mg_00937.v"
+  ],
+  "cap": 2302,
+  "batch": 1
+ },
+ {
+  "id": "NV_NVDLA_PDP_RDMA_REG_single",
+  "top": "NV_NVDLA_PDP_RDMA_REG_single",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 135,
+  "main": "NV_NVDLA_PDP_RDMA_REG_single.v",
+  "files": [
+   "NV_NVDLA_PDP_RDMA_REG_single.v",
+   "lib.v"
+  ],
+  "cap": 2710,
+  "batch": 2
+ },
+ {
+  "id": "origen_082440",
+  "top": "origen_082440",
+  "type": "combinational",
+  "src": "S2",
+  "loc": 110,
+  "main": "origen_082440.v",
+  "files": [
+   "origen_082440.v"
+  ],
+  "cap": 2141,
+  "batch": 3
+ },
+ {
+  "id": "rtlpp_04860",
+  "top": "rtlpp_04860",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 137,
+  "main": "rtlpp_04860.v",
+  "files": [
+   "lib.v",
+   "rtlpp_04860.v"
+  ],
+  "cap": 2280,
+  "batch": 4
+ },
+ {
+  "id": "mg_00066",
+  "top": "mg_00066",
+  "type": "sequential",
+  "src": "S5",
+  "loc": 105,
+  "main": "mg_00066.v",
+  "files": [
+   "lib.v",
+   "mg_00066.v"
+  ],
+  "cap": 2693,
+  "batch": 0
+ },
+ {
+  "id": "rx_buffer_fifo_2",
+  "top": "rx_buffer_fifo_2",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 109,
+  "main": "rx_buffer_fifo_2.v",
+  "files": [
+   "lib.v",
+   "rx_buffer_fifo_2.v"
+  ],
+  "cap": 1616,
+  "batch": 1
+ },
+ {
+  "id": "origen_132111",
+  "top": "origen_132111",
+  "type": "combinational",
+  "src": "S2",
+  "loc": 105,
+  "main": "origen_132111.v",
+  "files": [
+   "origen_132111.v"
+  ],
+  "cap": 1792,
+  "batch": 2
+ },
+ {
+  "id": "autovcoder_063660",
+  "top": "autovcoder_063660",
+  "type": "combinational",
+  "src": "S3",
+  "loc": 114,
+  "main": "autovcoder_063660.v",
+  "files": [
+   "autovcoder_063660.v"
+  ],
+  "cap": 3446,
+  "batch": 3
+ },
+ {
+  "id": "rtlpp_03536",
+  "top": "rtlpp_03536",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 174,
+  "main": "rtlpp_03536.v",
+  "files": [
+   "lib.v",
+   "rtlpp_03536.v"
+  ],
+  "cap": 3754,
+  "batch": 4
+ },
+ {
+  "id": "mg_03091",
+  "top": "mg_03091",
+  "type": "combinational",
+  "src": "S5",
+  "loc": 101,
+  "main": "mg_03091.v",
+  "files": [
+   "lib.v",
+   "mg_03091.v"
+  ],
+  "cap": 1857,
+  "batch": 0
+ },
+ {
+  "id": "vga_fifo",
+  "top": "vga_fifo",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 179,
+  "main": "vga_fifo.v",
+  "files": [
+   "lib.v",
+   "vga_fifo.v"
+  ],
+  "cap": 2975,
+  "batch": 1
+ },
+ {
+  "id": "origen_143170",
+  "top": "origen_143170",
+  "type": "combinational",
+  "src": "S2",
+  "loc": 141,
+  "main": "origen_143170.v",
+  "files": [
+   "origen_143170.v"
+  ],
+  "cap": 1872,
+  "batch": 2
+ },
+ {
+  "id": "autovcoder_005212",
+  "top": "autovcoder_005212",
+  "type": "combinational",
+  "src": "S3",
+  "loc": 100,
+  "main": "autovcoder_005212.v",
+  "files": [
+   "autovcoder_005212.v"
+  ],
+  "cap": 2289,
+  "batch": 3
+ },
+ {
+  "id": "rtlpp_11326",
+  "top": "rtlpp_11326",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 112,
+  "main": "rtlpp_11326.v",
+  "files": [
+   "lib.v",
+   "rtlpp_11326.v"
+  ],
+  "cap": 2546,
+  "batch": 4
+ },
+ {
+  "id": "fec_rot_13",
+  "top": "fec_rot_13",
+  "type": "combinational",
+  "src": "S1",
+  "loc": 102,
+  "main": "fec_rot_13.v",
+  "files": [
+   "fec_rot_13.v",
+   "lib.v"
+  ],
+  "cap": 1229,
+  "batch": 0
+ },
+ {
+  "id": "origen_056004",
+  "top": "origen_056004",
+  "type": "sequential",
+  "src": "S2",
+  "loc": 111,
+  "main": "origen_056004.v",
+  "files": [
+   "origen_056004.v"
+  ],
+  "cap": 1436,
+  "batch": 1
+ },
+ {
+  "id": "autovcoder_023379",
+  "top": "autovcoder_023379",
+  "type": "sequential",
+  "src": "S3",
+  "loc": 119,
+  "main": "autovcoder_023379.v",
+  "files": [
+   "autovcoder_023379.v"
+  ],
+  "cap": 3103,
+  "batch": 2
+ },
+ {
+  "id": "rtlpp_11441",
+  "top": "rtlpp_11441",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 127,
+  "main": "rtlpp_11441.v",
+  "files": [
+   "lib.v",
+   "rtlpp_11441.v"
+  ],
+  "cap": 2215,
+  "batch": 3
+ },
+ {
+  "id": "fec_rot_7",
+  "top": "fec_rot_7",
+  "type": "combinational",
+  "src": "S1",
+  "loc": 102,
+  "main": "fec_rot_7.v",
+  "files": [
+   "fec_rot_7.v",
+   "lib.v"
+  ],
+  "cap": 1004,
+  "batch": 4
+ },
+ {
+  "id": "prio_encode",
+  "top": "prio_encode",
+  "type": "combinational",
+  "src": "S1",
+  "loc": 76,
+  "main": "prio_encode.v",
+  "files": [
+   "lib.v",
+   "prio_encode.v"
+  ],
+  "cap": 1146,
+  "batch": 0
+ },
+ {
+  "id": "origen_136485",
+  "top": "origen_136485",
+  "type": "combinational",
+  "src": "S2",
+  "loc": 55,
+  "main": "origen_136485.v",
+  "files": [
+   "origen_136485.v"
+  ],
+  "cap": 1025,
+  "batch": 1
+ },
+ {
+  "id": "autovcoder_081494",
+  "top": "autovcoder_081494",
+  "type": "combinational",
+  "src": "S3",
+  "loc": 51,
+  "main": "autovcoder_081494.v",
+  "files": [
+   "autovcoder_081494.v"
+  ],
+  "cap": 884,
+  "batch": 2
+ },
+ {
+  "id": "rtlpp_05538",
+  "top": "rtlpp_05538",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 92,
+  "main": "rtlpp_05538.v",
+  "files": [
+   "lib.v",
+   "rtlpp_05538.v"
+  ],
+  "cap": 2138,
+  "batch": 3
+ },
+ {
+  "id": "mg_10553",
+  "top": "mg_10553",
+  "type": "combinational",
+  "src": "S5",
+  "loc": 56,
+  "main": "mg_10553.v",
+  "files": [
+   "lib.v",
+   "mg_10553.v"
+  ],
+  "cap": 2701,
+  "batch": 4
+ },
+ {
+  "id": "uart_baud_rate",
+  "top": "uart_baud_rate",
+  "type": "sequential",
+  "src": "UNKNOWN",
+  "loc": 66,
+  "main": "uart_baud_rate.v",
+  "files": [
+   "lib.v",
+   "uart_baud_rate.v"
+  ],
+  "cap": 833,
+  "batch": 0
+ },
+ {
+  "id": "CDMA_mgc_shift_l",
+  "top": "CDMA_mgc_shift_l",
+  "type": "combinational",
+  "src": "S1",
+  "loc": 97,
+  "main": "CDMA_mgc_shift_l.v",
+  "files": [
+   "CDMA_mgc_shift_l.v",
+   "lib.v"
+  ],
+  "cap": 1856,
+  "batch": 1
+ },
+ {
+  "id": "origen_068992",
+  "top": "origen_068992",
+  "type": "sequential",
+  "src": "S2",
+  "loc": 53,
+  "main": "origen_068992.v",
+  "files": [
+   "origen_068992.v"
+  ],
+  "cap": 969,
+  "batch": 2
+ },
+ {
+  "id": "autovcoder_100787",
+  "top": "autovcoder_100787",
+  "type": "combinational",
+  "src": "S3",
+  "loc": 51,
+  "main": "autovcoder_100787.v",
+  "files": [
+   "autovcoder_100787.v"
+  ],
+  "cap": 1443,
+  "batch": 3
+ },
+ {
+  "id": "rtlpp_08800",
+  "top": "rtlpp_08800",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 99,
+  "main": "rtlpp_08800.v",
+  "files": [
+   "lib.v",
+   "rtlpp_08800.v"
+  ],
+  "cap": 3095,
+  "batch": 4
+ },
+ {
+  "id": "mg_01197",
+  "top": "mg_01197",
+  "type": "combinational",
+  "src": "S5",
+  "loc": 51,
+  "main": "mg_01197.v",
+  "files": [
+   "lib.v",
+   "mg_01197.v"
+  ],
+  "cap": 1165,
+  "batch": 0
+ },
+ {
+  "id": "origen_125357",
+  "top": "origen_125357",
+  "type": "sequential",
+  "src": "S2",
+  "loc": 63,
+  "main": "origen_125357.v",
+  "files": [
+   "origen_125357.v"
+  ],
+  "cap": 854,
+  "batch": 1
+ },
+ {
+  "id": "rtlpp_04182",
+  "top": "rtlpp_04182",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 54,
+  "main": "rtlpp_04182.v",
+  "files": [
+   "lib.v",
+   "rtlpp_04182.v"
+  ],
+  "cap": 686,
+  "batch": 2
+ },
+ {
+  "id": "mg_03092",
+  "top": "mg_03092",
+  "type": "sequential",
+  "src": "S5",
+  "loc": 67,
+  "main": "mg_03092.v",
+  "files": [
+   "lib.v",
+   "mg_03092.v"
+  ],
+  "cap": 999,
+  "batch": 3
+ },
+ {
+  "id": "NV_NVDLA_CSC_pra_cell_core_chn_data_in_rsci_chn_data_in_wait_dp",
+  "top": "NV_NVDLA_CSC_pra_cell_core_chn_data_in_rsci_chn_data_in_wait_dp",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 57,
+  "main": "NV_NVDLA_CSC_pra_cell_core_chn_data_in_rsci_chn_data_in_wait_dp.v",
+  "files": [
+   "NV_NVDLA_CSC_pra_cell_core_chn_data_in_rsci_chn_data_in_wait_dp.v",
+   "lib.v"
+  ],
+  "cap": 1490,
+  "batch": 4
+ },
+ {
+  "id": "origen_050136",
+  "top": "origen_050136",
+  "type": "sequential",
+  "src": "S2",
+  "loc": 56,
+  "main": "origen_050136.v",
+  "files": [
+   "origen_050136.v"
+  ],
+  "cap": 957,
+  "batch": 0
+ },
+ {
+  "id": "autovcoder_070567",
+  "top": "autovcoder_070567",
+  "type": "combinational",
+  "src": "S3",
+  "loc": 97,
+  "main": "autovcoder_070567.v",
+  "files": [
+   "autovcoder_070567.v"
+  ],
+  "cap": 1543,
+  "batch": 1
+ },
+ {
+  "id": "rtlpp_07941",
+  "top": "rtlpp_07941",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 82,
+  "main": "rtlpp_07941.v",
+  "files": [
+   "lib.v",
+   "rtlpp_07941.v"
+  ],
+  "cap": 4200,
+  "batch": 2
+ },
+ {
+  "id": "mg_07329",
+  "top": "mg_07329",
+  "type": "sequential",
+  "src": "S5",
+  "loc": 83,
+  "main": "mg_07329.v",
+  "files": [
+   "lib.v",
+   "mg_07329.v"
+  ],
+  "cap": 2453,
+  "batch": 3
+ },
+ {
+  "id": "origen_204224",
+  "top": "origen_204224",
+  "type": "sequential",
+  "src": "S2",
+  "loc": 54,
+  "main": "origen_204224.v",
+  "files": [
+   "origen_204224.v"
+  ],
+  "cap": 1170,
+  "batch": 4
+ }
+]

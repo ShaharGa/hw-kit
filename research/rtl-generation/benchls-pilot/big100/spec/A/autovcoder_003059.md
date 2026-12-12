@@ -1,0 +1,7 @@
+# autovcoder_003059
+
+The module autovcoder_003059 drives the serial interface of an AD7680 16-bit ADC. Parameters keep their defaults: ms_wait is 99, ms_clk1_a is 100 and ms_clk11_a is 140. Inputs: reset (1 bit, synchronous, active high), dataclk (clock), main_state (32 bits), channel (6 bits) and ADC_DOUT (1 bit). Outputs, all registers updated on the rising edge of dataclk: ADC_CS (1 bit), ADC_SCLK (1 bit) and ADC_register (16 bits). No register has an initial value.
+
+When reset is 1 at a rising edge, ADC_CS and ADC_SCLK are set to 1 and ADC_register keeps its value.
+
+Otherwise the action depends on main_state, compared as an unsigned 32-bit number. If main_state equals 99, ADC_CS and ADC_SCLK are both set to 1. If main_state equals 100, the action depends on channel: if channel is 0, ADC_CS becomes 0 and ADC_SCLK becomes 1; if channel is any value from 1 to 24 inclusive, ADC_CS becomes 0 and ADC_SCLK becomes 0; for any channel value of 25 or more, ADC_CS and ADC_SCLK both become 1. If main_state equals 140, ADC_SCLK becomes 1, ADC_CS keeps its value, and if channel is between 4 and 19 inclusive the bit ADC_DOUT is stored into ADC_register at bit position 19 minus channel (so channel 4 writes bit 15, channel 5 writes bit 14, and so on down to channel 19 writing bit 0), all other bits of ADC_register keeping their values; for other channel values ADC_register is unchanged. For any other value of main_state, all three outputs keep their values. In every case where an output is not mentioned it holds its previous value.

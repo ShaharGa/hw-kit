@@ -1,0 +1,12 @@
+SDP_Y_INP_mgc_shift_r_v4 | comb | S1 | EQUIVALENT
+HLS_fp17_mul_core_chn_b_rsci_chn_b | sequ | S1 | EQUIVALENT
+origen_175589 | comb | S2 | BOUNDED(20)
+origen_076247 | sequ | S2 | BOUNDED(20)
+autovcoder_094389 | comb | S3 | EQUIVALENT
+autovcoder_086108 | sequ | S3 | EQUIVALENT
+rtlpp_00751 | comb | S4 | EQUIVALENT
+rtlpp_02345 | sequ | S4 | NOT_EQ@10
+mg_03025 | comb | S5 | EQUIVALENT
+mg_04469 | sequ | S5 | EQUIVALENT
+SDP_X_X_relu_core_chn_relu_in_rsci | sequ | S1 | EQUIVALENT
+arm A: 10/11 pass (EQUIVALENT or BOUNDED)

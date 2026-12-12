@@ -1,0 +1,15 @@
+The module xcvr_ctrl is a transceiver reconfiguration sequencer with no parameters. Inputs are reconfig_clk, reconfig_rst (synchronous, active high), pll_locked_in, xcvr_reconfig_readdata (8 bits) and xcvr_reconfig_waitrequest. Outputs are xcvr_reconfig_address (19 bits), xcvr_reconfig_read, xcvr_reconfig_write and xcvr_reconfig_writedata (8 bits), each driven directly by a register of the same width. All registers update on the rising edge of reconfig_clk and all have power-up initial value zero.
+
+Registers: a 4-bit state, the address, read, write and writedata output registers, an 8-bit read data register RD, a read-valid flag RV, a 16-bit delay counter, and a three-flop synchronizer chain for pll_locked_in whose last stage is called LOCK. The synchronizer is never reset. When reconfig_rst is 1, the state goes to IDLE and read, write, RV and the delay counter go to 0, overriding the normal update below; address, writedata and RD still take their normal next values.
+
+State encodings are IDLE 0, LOAD_PMA_1 1, LOAD_PMA_2 2, INIT_ADAPT_1 3, INIT_ADAPT_2 4, INIT_ADAPT_3 5, INIT_ADAPT_4 6, CONT_ADAPT_1 7, CONT_ADAPT_2 8, CONT_ADAPT_3 9, CONT_ADAPT_4 10 and DONE 11.
+
+Each cycle the next values are formed as follows. By default address, writedata, RD, RV and the delay counter hold, and read and write become 0.
+
+First case, read or write is currently 1 (a bus access is in progress). If waitrequest is 1, read and write keep their values. Otherwise they become 0 and, if read was 1, RD loads xcvr_reconfig_readdata and RV becomes 1. The state holds.
+
+Second case, no access in progress and the delay counter is nonzero: the counter decrements by one and the state holds.
+
+Third case, otherwise: RV becomes 0 and the state acts. Below, issuing a write means setting address and writedata to the given values and write to 1; issuing a read means setting address and read to 1. In IDLE, if LOCK is 1 the delay counter becomes FFFF hex and the state goes to LOAD_PMA_1, else it stays IDLE. LOAD_PMA_1 issues a write of 80 hex to address 40143 hex and goes to LOAD_PMA_2. LOAD_PMA_2: if RV is 1 and RD bit 0 is 1, it issues a write of D2 to 200 and goes to INIT_ADAPT_1; otherwise it issues a read of 40144 and stays. INIT_ADAPT_1 writes 02 to 201 and goes to INIT_ADAPT_2. INIT_ADAPT_2 writes 01 to 202 and goes to INIT_ADAPT_3. INIT_ADAPT_3 writes 96 to 203 and goes to INIT_ADAPT_4. INIT_ADAPT_4: if RV is 1 and RD equals 80, it writes F6 to 200 and goes to CONT_ADAPT_1; otherwise it reads 207 and stays. CONT_ADAPT_1 writes 01 to 201 and goes to CONT_ADAPT_2. CONT_ADAPT_2 writes 03 to 202 and goes to CONT_ADAPT_3. CONT_ADAPT_3 writes 96 to 203 and goes to CONT_ADAPT_4. CONT_ADAPT_4: if RV is 1 and RD equals 80, it goes to DONE with no access; otherwise it reads 207 and stays. DONE stays in DONE. Any undefined state value 12 to 15 goes to IDLE. All address and data values in this paragraph are hexadecimal.
+
+Finally, in all three cases, if LOCK is 0 the next state is forced to IDLE (other next values are unaffected).

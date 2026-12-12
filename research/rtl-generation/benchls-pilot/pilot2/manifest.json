@@ -1,0 +1,131 @@
+[
+ {
+  "id": "pcie_ptile_cfg",
+  "top": "pcie_ptile_cfg",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 381,
+  "main": "pcie_ptile_cfg.v",
+  "files": [
+   "lib.v",
+   "pcie_ptile_cfg.v"
+  ],
+  "cap": 13235
+ },
+ {
+  "id": "NV_NVDLA_SDP_WDMA_DMAIF_pipe_p3",
+  "top": "NV_NVDLA_SDP_WDMA_DMAIF_pipe_p3",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 202,
+  "main": "NV_NVDLA_SDP_WDMA_DMAIF_pipe_p3.v",
+  "files": [
+   "NV_NVDLA_SDP_WDMA_DMAIF_pipe_p3.v",
+   "lib.v"
+  ],
+  "cap": 4068
+ },
+ {
+  "id": "NV_NVDLA_CVIF_READ_IG_ARB_pipe_p4",
+  "top": "NV_NVDLA_CVIF_READ_IG_ARB_pipe_p4",
+  "type": "sequential",
+  "src": "S1",
+  "loc": 202,
+  "main": "NV_NVDLA_CVIF_READ_IG_ARB_pipe_p4.v",
+  "files": [
+   "NV_NVDLA_CVIF_READ_IG_ARB_pipe_p4.v",
+   "lib.v"
+  ],
+  "cap": 3811
+ },
+ {
+  "id": "lfsr",
+  "top": "lfsr",
+  "type": "combinational",
+  "src": "S1",
+  "loc": 412,
+  "main": "lfsr.v",
+  "files": [
+   "lfsr.v",
+   "lib.v"
+  ],
+  "cap": 5525
+ },
+ {
+  "id": "rtlpp_04539",
+  "top": "rtlpp_04539",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 232,
+  "main": "rtlpp_04539.v",
+  "files": [
+   "lib.v",
+   "rtlpp_04539.v"
+  ],
+  "cap": 6255
+ },
+ {
+  "id": "rtlpp_02126",
+  "top": "rtlpp_02126",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 201,
+  "main": "rtlpp_02126.v",
+  "files": [
+   "lib.v",
+   "rtlpp_02126.v"
+  ],
+  "cap": 5446
+ },
+ {
+  "id": "rtlpp_04687",
+  "top": "rtlpp_04687",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 212,
+  "main": "rtlpp_04687.v",
+  "files": [
+   "lib.v",
+   "rtlpp_04687.v"
+  ],
+  "cap": 6635
+ },
+ {
+  "id": "rtlpp_03571",
+  "top": "rtlpp_03571",
+  "type": "sequential",
+  "src": "S4",
+  "loc": 201,
+  "main": "rtlpp_03571.v",
+  "files": [
+   "lib.v",
+   "rtlpp_03571.v"
+  ],
+  "cap": 7051
+ },
+ {
+  "id": "rtlpp_00544",
+  "top": "rtlpp_00544",
+  "type": "combinational",
+  "src": "S4",
+  "loc": 205,
+  "main": "rtlpp_00544.v",
+  "files": [
+   "lib.v",
+   "rtlpp_00544.v"
+  ],
+  "cap": 3234
+ },
+ {
+  "id": "autovcoder_075278",
+  "top": "autovcoder_075278",
+  "type": "sequential",
+  "src": "S3",
+  "loc": 263,
+  "main": "autovcoder_075278.v",
+  "files": [
+   "autovcoder_075278.v"
+  ],
+  "cap": 790
+ }
+]
