@@ -37,6 +37,11 @@ h2 .n{color:var(--acc);margin-right:10px}
 h3{font:600 19px/1.3 "Red Hat Display",sans-serif;margin:22px 0 8px}
 h3 .n{color:var(--acc);margin-right:10px;font-variant-numeric:tabular-nums}
 section ul li::marker{color:var(--acc)}
+section li>ul{margin:6px 0 4px;padding-left:22px}
+section li>ul li{margin:2px 0}
+section ul.cap,.cover ul.cap{color:var(--mut);font-size:14px;margin:8px 0 0;padding-left:20px}
+.cover ul.cov{margin:0 0 14px;padding-left:20px}
+.cover ul.cov li{margin:4px 0}
 p.lead{font-size:17px;font-weight:500;margin:0 0 16px}
 p{margin:0 0 14px}
 ul,ol{margin:0 0 16px;padding-left:22px}
@@ -73,8 +78,8 @@ svg .arh{fill:var(--edge)}
   <div class="cover-in">
     <div>
       <h1>Hardware flow architecture spec</h1>
-      <p>The kit turns Claude Code into an ASIC design team: 11 specialist agents take a block from spec to signed-off RTL and verification, sharing one SystemVerilog front end (slang) and two MCP servers, with files as the only bus between them.</p>
-      <p>The orchestrator only plans and passes packets. Agents never call engines directly but go through scripts, MCP servers or the LSP, and every layer reads and writes the same project files.</p>
+      <p>The kit turns Claude Code into an ASIC design team. 11 specialist agents take a block from spec to signed-off RTL and verification, sharing:</p><ul class="cov"><li>One SystemVerilog front end (slang)</li><li>Two MCP servers</li><li>Files as the only bus between them</li></ul>
+      <ul class="cov"><li>The orchestrator only plans and passes packets.</li><li>Agents never call engines directly. They go through scripts, MCP servers or the LSP.</li><li>Every layer reads and writes the same project files.</li></ul>
       <p class="meta">12/12/2026 · source ShaharGa/hw-kit</p>
     </div>
     <div class="figwrap"><div class="fig" style="border:0;padding:0" id="d1"></div></div>
@@ -102,17 +107,17 @@ svg .arh{fill:var(--edge)}
 <section id="overview">
 <h2><span class="n">1</span>Overview</h2>
 <p class="lead">A block moves from spec to closed RTL through gates that scripts check, built by agents that each see only their slice of the design.</p>
-<h3><span class="n">1.1</span>What it covers</h3><ul><li>Spec and micro-architecture (MAS), synthesizable SystemVerilog RTL, UVM or plain-SV verification, formal equivalence, coverage closure, test strength, timing triage and review.</li><li>Target is always ASIC.</li></ul>
-<h3><span class="n">1.2</span>What it does not cover</h3><ul><li>Place-and-route, GDS, FPGA flows, fine-tuned models, a GUI.</li></ul>
+<h3><span class="n">1.1</span>What it covers</h3><ul><li>Covered stages:<ul><li>Spec and micro-architecture (MAS)</li><li>Synthesizable SystemVerilog RTL</li><li>UVM or plain-SV verification</li><li>Formal equivalence</li><li>Coverage closure</li><li>Test strength</li><li>Timing triage</li><li>Review</li></ul></li><li>Target is always ASIC.</li></ul>
+<h3><span class="n">1.2</span>What it does not cover</h3><ul><li>Not covered:<ul><li>Place-and-route</li><li>GDS</li><li>FPGA flows</li><li>Fine-tuned models</li><li>A GUI</li></ul></li></ul>
 <h3><span class="n">1.3</span>Design principles</h3>
 <ol>
-<li><span class="k">Files are the bus, not chat.</span> Agents read and write files under <code>docs/</code>, <code>rtl/</code>, <code>tb/</code>, <code>reports/</code>. The orchestrator passes paths, never pasted content.</li>
-<li><span class="k">Small contexts.</span> Each agent gets a context packet with only its slice of the spec, its rules and its neighbours' ports.</li>
-<li><span class="k">One front end.</span> slang parses every file the same way for lint, navigation, outlines, contract checks and synthesis.</li>
+<li><span class="k">Files are the bus, not chat.</span><ul><li>Agents read and write files under <code>docs/</code>, <code>rtl/</code>, <code>tb/</code> and <code>reports/</code>.</li><li>The orchestrator passes paths, never pasted content.</li></ul></li>
+<li><span class="k">Small contexts.</span> Each agent gets a context packet with only:<ul><li>Its slice of the spec</li><li>Its rules</li><li>Its neighbours' ports</li></ul></li>
+<li><span class="k">One front end.</span> slang parses every file the same way for:<ul><li>Lint</li><li>Navigation</li><li>Outlines</li><li>Contract checks</li><li>Synthesis</li></ul></li>
 <li><span class="k">Compact tool output.</span> Scripts return verdicts and first errors, never raw logs.</li>
-<li><span class="k">Gates, not trust.</span> Spec review, requirement tracing, coverage, holdout tests, mutation kill rate, equivalence and a stale-check ledger decide when a block is done.</li>
+<li><span class="k">Gates, not trust.</span> These gates decide when a block is done:<ul><li>Spec review</li><li>Requirement tracing</li><li>Coverage</li><li>Holdout tests</li><li>Mutation kill rate</li><li>Equivalence</li><li>Stale-check ledger</li></ul></li>
 </ol>
-<h3><span class="n">1.4</span>Where it lives</h3><ul><li>Public repo <code>ShaharGa/hw-kit</code>: the 4 hardware skills, <code>agents/</code>, <code>plugins/</code> and <code>research/</code>.</li><li>hw-kit is a mirror. Changes are made in the source repo and copied on every push to <code>main</code>.</li></ul>
+<h3><span class="n">1.4</span>Where it lives</h3><ul><li>Public repo <code>ShaharGa/hw-kit</code> holds:<ul><li>The 4 hardware skills</li><li><code>agents/</code></li><li><code>plugins/</code></li><li><code>research/</code></li></ul></li><li>hw-kit is a mirror. Changes are made in the source repo and copied on every push to <code>main</code>.</li></ul>
 </section>
 
 <section id="layout">
@@ -134,12 +139,12 @@ svg .arh{fill:var(--edge)}
 <tr><td>LSP plugin</td><td>Installed from the repo's marketplace, <code>.lsp.json</code> starts <code>slang-server</code> for <code>.sv .svh .v .vh</code></td></tr>
 <tr><td>MCP servers</td><td>Declared inline in each agent's <code>mcpServers:</code> and started over stdio only for that agent</td></tr>
 </tbody></table></div>
-<h3><span class="n">2.1</span>Public mirror</h3><ul><li>On every push to <code>main</code> that touches a kit path, the workflow copies the 4 hardware skills, <code>agents/</code>, <code>plugins/</code> and <code>research/</code> into <code>hw-kit</code>, rewrites paths to <code>~/hw-kit</code>, and refuses to publish if any file contains a personal email, the private repo name or a scratch path.</li><li>Personal skills never leave the source repo.</li></ul>
+<h3><span class="n">2.1</span>Public mirror</h3><ul><li>On every push to <code>main</code> that touches a kit path, the workflow:<ul><li>Copies the 4 hardware skills, <code>agents/</code>, <code>plugins/</code> and <code>research/</code> into <code>hw-kit</code>.</li><li>Rewrites paths to <code>~/hw-kit</code>.</li><li>Refuses to publish if any file contains:<ul><li>A personal email</li><li>The private repo name</li><li>A scratch path</li></ul></li></ul></li><li>Personal skills never leave the source repo.</li></ul>
 </section>
 
 <section id="agents">
 <h2><span class="n">3</span>Agent architecture</h2>
-<p class="lead">One orchestrator plans and delegates. Ten specialists each own one kind of job, run in their own context with a tool allowlist, and return a 25-line handoff.</p>
+<p class="lead">One orchestrator plans and delegates. Ten specialists each:</p><ul><li>Own one kind of job.</li><li>Run in their own context with a tool allowlist.</li><li>Return a 25-line handoff.</li></ul>
 <div class="scroll"><table><thead><tr><th>Agent</th><th>Owns</th><th>Writes</th><th>Model</th><th>MCP</th></tr></thead><tbody>
 <tr><td><code>chip-lead</code></td><td>Plan, split, packets, fan-out, gates, status</td><td><code>docs/&lt;blk&gt;/status.md</code></td><td>sonnet</td><td>none</td></tr>
 <tr><td><code>chip-architect</code></td><td>Requirements, architecture, MAS, register map, <code>map.yaml</code></td><td><code>docs/&lt;blk&gt;/</code></td><td>session</td><td>none</td></tr>
@@ -152,14 +157,14 @@ svg .arh{fill:var(--edge)}
 <tr><td><code>timing-fixer</code></td><td>One timing cluster, equivalence-checked fix</td><td>files the fix needs</td><td>session</td><td>hw-tools, hw-sim</td></tr>
 <tr><td><code>rtl-reviewer</code></td><td>Read-only review of one dimension</td><td>findings only</td><td>session</td><td>hw-tools</td></tr>
 </tbody></table></div>
-<h3><span class="n">3.1</span>Tools</h3><ul><li>Every specialist has Read, Grep, Glob and Bash.</li><li>Builders add Write, Edit and the LSP tool. <code>chip-lead</code> adds Agent and SendMessage. <code>sim-runner</code> has only Read, Bash and hw-sim. <code>rtl-reviewer</code> cannot write.</li></ul>
+<h3><span class="n">3.1</span>Tools</h3><ul><li>Every specialist has:<ul><li>Read</li><li>Grep</li><li>Glob</li><li>Bash</li></ul></li><li>Beyond that:<ul><li>Builders add Write, Edit and the LSP tool.</li><li><code>chip-lead</code> adds Agent and SendMessage.</li><li><code>sim-runner</code> has only Read, Bash and hw-sim.</li><li><code>rtl-reviewer</code> cannot write.</li></ul></li></ul>
 <h3><span class="n">3.2</span>Who orchestrates</h3><ul><li>Either the main conversation or the <code>chip-lead</code> agent.</li><li>The orchestrator reads <code>references/orchestration.md</code> and never re-reads files it delegated.</li></ul>
 <h3><span class="n">3.3</span>Split rules</h3>
 <ul>
 <li>One <code>rtl-designer</code> per submodule in <code>map.yaml</code> (one total for a small block), all in parallel, then one <code>rtl-integrator</code>.</li>
-<li>DV splits by deliverable: reference model, testbench, one UVM agent per interface, env + tests, and a separate holdout writer.</li>
+<li>DV splits by deliverable:<ul><li>Reference model</li><li>Testbench</li><li>One UVM agent per interface</li><li>Env + tests</li><li>A separate holdout writer</li></ul></li>
 <li>One fresh <code>bug-fixer</code> per failure bucket and one <code>timing-fixer</code> per timing cluster. Never one long debug session.</li>
-<li>Reviewers run one per dimension (spec, functional and protocol, CDC/reset and verification gaps), each in a fresh context.</li>
+<li>Reviewers run one per dimension, each in a fresh context:<ul><li>Spec</li><li>Functional and protocol</li><li>CDC/reset</li><li>Verification gaps</li></ul></li>
 <li>Don't split a job expected to stay under ~40 turns.</li>
 </ul>
 <h3><span class="n">3.4</span>Why allowlists matter</h3><ul><li>Tool definitions are about 85% of an agent's startup context.</li><li>A generic agent loads every tool (measured 69k tokens before any work).</li><li>A kit agent loads only its list.</li><li>Specialists therefore always run as the kit's agent types.</li></ul>
@@ -167,9 +172,9 @@ svg .arh{fill:var(--edge)}
 
 <section id="flow">
 <h2><span class="n">4</span>End-to-end flow</h2>
-<p class="lead">A block moves through eight stages. Each ends at a gate that a script checks, and nothing downstream starts before its gate passes.</p>
+<p class="lead">A block moves through eight stages.</p><ul><li>Each stage ends at a gate that a script checks.</li><li>Nothing downstream starts before its gate passes.</li></ul>
 <div class="fig" id="d2"></div>
-<p class="cap">Spec findings loop back to the architect. Failing seeds loop through one fresh bug-fixer per bucket. Only a green regression moves on to timing, review and the close gate.</p>
+<ul class="cap"><li>Spec findings loop back to the architect.</li><li>Failing seeds loop through one fresh bug-fixer per bucket.</li><li>Only a green regression moves on to timing, review and the close gate.</li></ul>
 <div class="scroll"><table><thead><tr><th>Stage</th><th>Agents</th><th>Output</th><th>Gate</th></tr></thead><tbody>
 <tr><td>1 Spec</td><td><code>chip-architect</code></td><td><code>spec.md</code>, <code>mas/*.md</code>, <code>regs.md</code>, <code>map.yaml</code>, PPA decision table, Python model</td><td>Spec review by <code>rtl-reviewer</code>, ≤ 2 rounds, zero open findings. User questions stop the flow</td></tr>
 <tr><td>2 Build</td><td><code>rtl-designer</code> × N, <code>dv-engineer</code> × M + holdout writer, in parallel</td><td>Submodule RTL. Vplan, model, testbench, UVM agents, <code>tb/&lt;blk&gt;/holdout/</code></td><td>Each designer: slang, style check, Verilator lint, smoke sim, Yosys synth with no latches</td></tr>
@@ -184,7 +189,7 @@ svg .arh{fill:var(--edge)}
 <ol>
 <li><span class="k">Freeze.</span> When the spec passes, the orchestrator snapshots the shared package and top ports (<code>contract_watch.py snapshot</code>).</li>
 <li><span class="k">Declare.</span> A designer may change the contract only when the design needs it, and says so in the handoff (<code>CONTRACT: changed — …</code>).</li>
-<li><span class="k">Monitor.</span> After every designer handoff and before integration, <code>contract_watch.py diff</code>. On a change the DV agents get the diff, the architect updates the MAS, packets are rebuilt.</li>
+<li><span class="k">Monitor.</span> After every designer handoff and before integration, run <code>contract_watch.py diff</code>. On a change:<ul><li>The DV agents get the diff.</li><li>The architect updates the MAS.</li><li>Packets are rebuilt.</li></ul></li>
 <li><span class="k">Accept.</span> The new baseline is accepted after DV replies <code>CONTRACT ACK &lt;hash&gt;</code>. Integration starts only when <code>tb/CONTRACT_VERSION</code> matches the lock.</li>
 </ol>
 <h3><span class="n">4.2</span>Routing problems</h3><ul><li>Spec ambiguity → architect or user.</li><li>RTL bug → designer or <code>bug-fixer</code>.</li><li>Testbench bug → <code>dv-engineer</code>.</li><li>Constraint or latency question from timing → architect or user.</li></ul>
@@ -193,8 +198,8 @@ svg .arh{fill:var(--edge)}
 
 <section id="context">
 <h2><span class="n">5</span>Context engineering</h2>
-<p class="lead">No agent reads whole documents: each gets a context packet of at most ~10k tokens, built from the block's routing table, and returns a fixed 25-line handoff.</p>
-<h3><span class="n">5.1</span>Routing table, <code>docs/&lt;blk&gt;/map.yaml</code></h3><ul><li>Written by the architect with the spec.</li><li>It names the spec, overview, register map, package files, include dirs, RTL dir and top, then one entry per submodule (MAS file, RTL file, REQ IDs, package types it uses, neighbours whose ports it may see, extra rule files, tests) and one per external interface (MAS file, REQs, types).</li></ul>
+<p class="lead">No agent reads whole documents. Each agent:</p><ul><li>Gets a context packet of at most ~10k tokens, built from the block's routing table.</li><li>Returns a fixed 25-line handoff.</li></ul>
+<h3><span class="n">5.1</span>Routing table, <code>docs/&lt;blk&gt;/map.yaml</code></h3><ul><li>Written by the architect with the spec.</li><li>It names:<ul><li>Block files: spec, overview, register map, package files, include dirs, RTL dir and top.</li><li>One entry per submodule:<ul><li>MAS file</li><li>RTL file</li><li>REQ IDs</li><li>Package types it uses</li><li>Neighbours whose ports it may see</li><li>Extra rule files</li><li>Tests</li></ul></li><li>One entry per external interface:<ul><li>MAS file</li><li>REQs</li><li>Types</li></ul></li></ul></li></ul>
 <div class="scroll"><table><thead><tr><th>Packet role</th><th>For</th><th>Contains</th></tr></thead><tbody>
 <tr><td><code>designer</code></td><td><code>rtl-designer</code>, one submodule</td><td>Its MAS section, its REQ text, only the package types it uses (resolved by slang), neighbours' ports (never their code), coding + declaration rules (+ interface/CDC if listed)</td></tr>
 <tr><td><code>integrator</code></td><td><code>rtl-integrator</code></td><td>Overview, all submodule port lists, top ports</td></tr>
@@ -205,46 +210,46 @@ svg .arh{fill:var(--edge)}
 <tr><td><code>affected</code></td><td>orchestrator</td><td>Which packets use a changed type, so only those are rebuilt</td></tr>
 </tbody></table></div>
 <ul><li>A packet over budget is still written but exits 4: the fix is splitting the submodule, not a bigger packet.</li><li>Spec size budgets: one submodule MAS ≤ ~2.5k tokens, overview ≤ ~3k.</li></ul>
-<h3><span class="n">5.2</span>Handoff contract</h3><ul><li>Every specialist returns exactly <code>STATUS</code> (done | blocked | partial), <code>FILES</code>, <code>CHECKS</code> (tool → result, naming the tool that ran), <code>KEY FACTS</code> (≤ 8), <code>OPEN</code> (owner, seed, file:line), <code>NEXT</code>.</li></ul>
+<h3><span class="n">5.2</span>Handoff contract</h3><ul><li>Every specialist returns exactly these fields:<ul><li><code>STATUS</code>: done | blocked | partial</li><li><code>FILES</code></li><li><code>CHECKS</code>: tool → result, naming the tool that ran</li><li><code>KEY FACTS</code>: at most 8</li><li><code>OPEN</code>: owner, seed, file:line</li><li><code>NEXT</code></li></ul></li></ul>
 <h3><span class="n">5.3</span>Relay instead of long sessions</h3><ul><li>Soft limit ~40 tool calls for design work, ~80 for mechanical runs.</li><li>At the limit the agent writes <code>docs/&lt;blk&gt;/progress/&lt;agent&gt;-&lt;target&gt;.md</code> and returns <code>partial</code>.</li><li>A fresh successor gets the same packet plus that note.</li></ul>
-<h3><span class="n">5.4</span>Cost rules</h3><ul><li>Pure runs go to haiku.</li><li>Coordination and log triage to sonnet.</li><li>Design, DV, fixing and review to the session's strongest model.</li><li>Don't start an agent for a small check (each pays ~16–23k tokens to start).</li><li>Keep prompt prefixes stable so the cache holds.</li><li><code>ai_perf_monitor.py</code> measures tokens, peak context, parallelism, retries and tool errors per run.</li></ul>
+<h3><span class="n">5.4</span>Cost rules</h3><ul><li>Pure runs go to haiku.</li><li>Coordination and log triage to sonnet.</li><li>To the session's strongest model:<ul><li>Design</li><li>DV</li><li>Fixing</li><li>Review</li></ul></li><li>Don't start an agent for a small check (each pays ~16–23k tokens to start).</li><li>Keep prompt prefixes stable so the cache holds.</li><li><code>ai_perf_monitor.py</code> measures per run:<ul><li>Tokens</li><li>Peak context</li><li>Parallelism</li><li>Retries</li><li>Tool errors</li></ul></li></ul>
 </section>
 
 <section id="frontend">
 <h2><span class="n">6</span>SystemVerilog front end</h2>
-<p class="lead">Every tool parses SystemVerilog through slang, fed by one filelist, so lint, navigation, contract checks and synthesis all see the same design.</p>
+<p class="lead">Every tool parses SystemVerilog through slang, fed by one filelist. These all see the same design:</p><ul><li>Lint</li><li>Navigation</li><li>Contract checks</li><li>Synthesis</li></ul>
 <div class="fig" id="d3"></div>
-<p class="cap">A design that is clean in <code>slang_check.py</code> is the same design the LSP navigates, the packets describe and Yosys synthesizes.</p>
+<p class="cap" style="margin-bottom:0">A design that is clean in <code>slang_check.py</code> is the same design that:</p><ul class="cap"><li>The LSP navigates.</li><li>The packets describe.</li><li>Yosys synthesizes.</li></ul>
 <div class="scroll"><table><thead><tr><th>Form of slang</th><th>Used by</th><th>For</th></tr></thead><tbody>
 <tr><td><code>slang</code> CLI (pyslang fallback)</td><td><code>slang_check.py</code></td><td>First check after every edit: sub-second, LRM-complete, compact <code>N err N warn</code></td></tr>
 <tr><td>pyslang</td><td><code>sv_outline.py</code>, <code>context_pack.py</code>, <code>contract_watch.py</code>, hw-tools MCP</td><td>Hierarchy and ports, package types per packet, contract snapshots and diffs, symbol queries</td></tr>
 <tr><td><code>slang-server</code> (LSP)</td><td>Claude Code <code>LSP</code> tool via <code>slang-lsp</code>. VS Code via <code>Hudson-River-Trading.vscode-slang</code></td><td>Definition, references, hover, symbols, live diagnostics. Design held in memory</td></tr>
 <tr><td>Yosys <code>read_slang</code></td><td>RTL synth check, <code>timing_triage.py</code>, <code>equiv_check.py</code></td><td>Synthesis and formal on full SystemVerilog. The built-in <code>read_verilog -sv</code> mis-builds packed struct arrays</td></tr>
 </tbody></table></div>
-<h3><span class="n">6.1</span>One filelist, every tool</h3><ul><li><code>&lt;blk&gt;.f</code> holds compile order, <code>+incdir+</code> and <code>+define+</code>, packages first.</li><li>Whoever creates or renames it also writes <code>.slang/server.json</code> (<code>"flags": "-f &lt;blk&gt;.f"</code>) and <code>.vscode/settings.json</code>.</li></ul>
-<h3><span class="n">6.2</span>Navigation order</h3><ul><li>LSP first.</li><li>The hw-tools MCP server is the fallback when there is no LSP (cloud sessions start no plugin language servers), the LSP errors or times out, a symbol that exists returns empty, or the question needs drivers separate from reads or the hierarchy with resolved parameters.</li><li>Never both for one query.</li></ul>
-<h3><span class="n">6.3</span>Lint stack after slang</h3><ul><li><code>rtl_style_check.py</code> (house rules), Verilator <code>-Wall</code> (widths left to slang), Verible if installed, SpyGlass or VC SpyGlass when licensed.</li></ul>
+<h3><span class="n">6.1</span>One filelist, every tool</h3><ul><li><code>&lt;blk&gt;.f</code> holds:<ul><li>Compile order, packages first</li><li><code>+incdir+</code></li><li><code>+define+</code></li></ul></li><li>Whoever creates or renames it also writes <code>.slang/server.json</code> (<code>"flags": "-f &lt;blk&gt;.f"</code>) and <code>.vscode/settings.json</code>.</li></ul>
+<h3><span class="n">6.2</span>Navigation order</h3><ul><li>LSP first.</li><li>The hw-tools MCP server is the fallback when:<ul><li>There is no LSP (cloud sessions start no plugin language servers).</li><li>The LSP errors or times out.</li><li>A symbol that exists returns empty.</li><li>The question needs drivers separate from reads.</li><li>The question needs the hierarchy with resolved parameters.</li></ul></li><li>Never both for one query.</li></ul>
+<h3><span class="n">6.3</span>Lint stack after slang</h3><ul><li>Lint tools:<ul><li><code>rtl_style_check.py</code> (house rules)</li><li>Verilator <code>-Wall</code> (widths left to slang)</li><li>Verible, if installed</li><li>SpyGlass or VC SpyGlass, when licensed</li></ul></li></ul>
 </section>
 
 <section id="mcp">
 <h2><span class="n">7</span>MCP connections</h2>
-<p class="lead">Two Python MCP servers ship with the kit, both over stdio. Each agent starts its own copy only if its frontmatter declares it, and the orchestrator and architect load none.</p>
+<p class="lead">Two Python MCP servers ship with the kit.</p><ul><li>Both run over stdio.</li><li>Each agent starts its own copy only if its frontmatter declares it.</li><li>The orchestrator and architect load none.</li></ul>
 <div class="fig" id="d4"></div>
-<p class="cap">Servers are per agent, but every hw-sim process admits jobs through the same SQLite database, so parallel agents share one build cache and never overload the machine.</p>
+<p class="cap">Servers are per agent, but every hw-sim process admits jobs through the same SQLite database. Parallel agents therefore share one build cache and never overload the machine.</p>
 <h3><span class="n">7.1</span>How a server starts</h3><ul><li>The agent's frontmatter has <code>hw-sim: {type: stdio, command: sh, args: ["-c", "exec python3 \"$HOME/.claude/skills/hw-flow/mcp/hw_sim.py\""]}</code> and its <code>tools:</code> list allows <code>mcp__hw-sim__*</code>.</li><li>Claude Code starts the process with the agent and speaks JSON-RPC over stdin/stdout.</li><li>Needs <code>pip install mcp pyslang</code>.</li></ul>
 <div class="scroll"><table><thead><tr><th>Server</th><th>Tools</th><th>What it keeps</th><th>Loaded by</th></tr></thead><tbody>
 <tr><td><code>hw-tools</code></td><td><code>find_symbol</code> (definition, type, drivers, reads, instances) · <code>outline</code> (hierarchy, resolved parameters)</td><td>Elaborated designs in memory by filelist + top + mtimes. Results capped at 6k characters</td><td>designer, integrator, DV, triage, both fixers, reviewer</td></tr>
 <tr><td><code>hw-sim</code></td><td><code>build</code>, <code>run</code>, <code>regress</code>, <code>wait</code>, <code>results</code>, <code>status</code>, <code>cancel</code>, <code>history</code>, <code>flaky</code>, <code>compare</code>, <code>cost_report</code></td><td>Build cache, job queue, one SQLite database shared by all servers: verdicts, first-error signatures, times, peak memory</td><td>sim-runner, sim-triage, DV, both fixers</td></tr>
 </tbody></table></div>
-<h3><span class="n">7.2</span>Admission control</h3><ul><li>A job starts only when its memory estimate fits in available memory minus a reserve and a core is free, decided machine-wide in one database transaction.</li><li>Estimates are the median peak RSS of recent runs of that job kind.</li><li><code>wait</code> blocks on an event instead of polling.</li><li>Results return as verdict + first-error signature.</li></ul>
+<h3><span class="n">7.2</span>Admission control</h3><ul><li>A job starts only when both hold, decided machine-wide in one database transaction:<ul><li>Its memory estimate fits in available memory minus a reserve.</li><li>A core is free.</li></ul></li><li>Estimates are the median peak RSS of recent runs of that job kind.</li><li><code>wait</code> blocks on an event instead of polling.</li><li>Results return as verdict + first-error signature.</li></ul>
 <h3><span class="n">7.3</span>MCP Tasks</h3><ul><li><code>build</code>, <code>run</code>, <code>regress</code> and <code>wait</code> support the MCP Tasks extension: the call returns at once and completes when its jobs finish.</li><li>Older clients get plain calls.</li></ul>
-<h3><span class="n">7.4</span>What is not MCP</h3><ul><li>Lint, style, log summaries, coverage, traceability, equivalence, mutation and the ledger are short-lived scripts run through Bash.</li><li>Their output is already compact.</li></ul>
+<h3><span class="n">7.4</span>What is not MCP</h3><ul><li>These are short-lived scripts run through Bash:<ul><li>Lint</li><li>Style</li><li>Log summaries</li><li>Coverage</li><li>Traceability</li><li>Equivalence</li><li>Mutation</li><li>The ledger</li></ul></li><li>Their output is already compact.</li></ul>
 <h3><span class="n">7.5</span>Candidate external servers</h3><ul><li>TraceWeave for waveform and root-cause debugging in triage and fixing. <code>openroad-mcp</code> for an optional place-and-route stage.</li><li>Not yet wired.</li></ul>
 </section>
 
 <section id="scripts">
 <h2><span class="n">8</span>Scripts and tools reference</h2>
-<p class="lead">Fifteen scripts do the deterministic work. Each prints a compact verdict and signals pass or fail by exit code, so agents and gates chain them without reading logs.</p>
+<p class="lead">Fifteen scripts do the deterministic work. Each script:</p><ul><li>Prints a compact verdict.</li><li>Signals pass or fail by exit code.</li><li>Lets agents and gates chain it without reading logs.</li></ul>
 <div class="scroll"><table><thead><tr><th>Script</th><th>Stage</th><th>Does</th><th>Exit</th></tr></thead><tbody>
 <tr><td><code>slang_check.py</code></td><td>RTL, DV</td><td>Elaborate + lint with slang, filtered and capped</td><td>0 clean · 1 errors · 2 tool</td></tr>
 <tr><td><code>rtl_style_check.py</code></td><td>RTL, DV</td><td>House rules, <code>--fix</code> rewrites layout</td><td>0 · 1 violations · 2 parse</td></tr>
@@ -262,12 +267,12 @@ svg .arh{fill:var(--edge)}
 <tr><td><code>ai_perf_monitor.py</code></td><td>after a run</td><td>Time, parallelism, tokens, peak context, retries per agent</td><td>—</td></tr>
 <tr><td><code>new_uvc.py</code></td><td>DV</td><td>UVC with common files plus one role (master or slave)</td><td>refuses overwrite</td></tr>
 </tbody></table></div>
-<h3><span class="n">8.1</span>Tool selection</h3><ul><li><code>$HW_SIM</code> picks VCS or Verilator (VCS when on PATH).</li><li>UVM runs on VCS.</li><li>Verilator runs plain-SV testbenches.</li><li>Synopsys tools are used when installed, open-source ones otherwise, and the handoff names the tool that ran.</li></ul>
+<h3><span class="n">8.1</span>Tool selection</h3><ul><li><code>$HW_SIM</code> picks VCS or Verilator (VCS when on PATH).</li><li>UVM runs on VCS.</li><li>Verilator runs plain-SV testbenches.</li><li>Tool choice:<ul><li>Synopsys tools when installed.</li><li>Open-source tools otherwise.</li><li>The handoff names the tool that ran.</li></ul></li></ul>
 </section>
 
 <section id="gates">
 <h2><span class="n">9</span>Verification and quality gates</h2>
-<p class="lead">Each gate answers a different question, and a block closes only when all of them pass on the current files.</p>
+<p class="lead">How the gates work:</p><ul><li>Each gate answers a different question.</li><li>A block closes only when all of them pass on the current files.</li></ul>
 <div class="scroll"><table><thead><tr><th>Gate</th><th>Question</th><th>Tool</th><th>Pass</th></tr></thead><tbody>
 <tr><td>Spec review</td><td>Exact enough to build from?</td><td><code>rtl-reviewer</code> + <code>review-spec.md</code></td><td>Zero open findings</td></tr>
 <tr><td>Spec round trip</td><td>Can RTL be rebuilt from the spec alone?</td><td>fresh designer + <code>equiv_check.py</code></td><td>EQUIVALENT or BOUNDED</td></tr>
@@ -288,15 +293,15 @@ svg .arh{fill:var(--edge)}
 
 <section id="ppa">
 <h2><span class="n">10</span>PPA and timing path</h2>
-<p class="lead">PPA is decided in the spec, built from templates and checked with open-source timing triage, so no step depends on Design Compiler or Fusion Compiler.</p>
-<h3><span class="n">10.1</span>In the spec</h3><ul><li>PPA targets are requirements: target frequency and a logic-level budget per stage, area budget, storage per memory, power intent.</li><li>The MAS decision table records every PPA-setting choice (pipeline depth, shared vs replicated units, FSM encoding, storage, registered ready/valid paths, gating) with options, choice, reason and parameter.</li><li>Designers implement it and never re-decide it.</li></ul>
-<h3><span class="n">10.2</span>In the RTL</h3><ul><li>Nine PPA coding rules and five tested templates: <code>ckgate</code> (ICG wrapper), <code>op_iso_mul</code> (operand isolation), <code>pipe</code> (<code>STAGES</code>), <code>shared_mul</code> (round-robin over N requesters), <code>store</code> + <code>store_ff</code> (flops or SRAM behind <code>USE_SRAM</code>).</li></ul>
+<p class="lead">No step depends on Design Compiler or Fusion Compiler. PPA is:</p><ul><li>Decided in the spec.</li><li>Built from templates.</li><li>Checked with open-source timing triage.</li></ul>
+<h3><span class="n">10.1</span>In the spec</h3><ul><li>PPA targets are requirements:<ul><li>Target frequency and a logic-level budget per stage</li><li>Area budget</li><li>Storage per memory</li><li>Power intent</li></ul></li><li>The MAS decision table records every PPA-setting choice:<ul><li>Pipeline depth</li><li>Shared vs replicated units</li><li>FSM encoding</li><li>Storage</li><li>Registered ready/valid paths</li><li>Gating</li></ul></li><li>Each row of that table has:<ul><li>Options</li><li>Choice</li><li>Reason</li><li>Parameter</li></ul></li><li>Designers implement it and never re-decide it.</li></ul>
+<h3><span class="n">10.2</span>In the RTL</h3><ul><li>Nine PPA coding rules and five tested templates:<ul><li><code>ckgate</code>: ICG wrapper</li><li><code>op_iso_mul</code>: operand isolation</li><li><code>pipe</code>: <code>STAGES</code></li><li><code>shared_mul</code>: round-robin over N requesters</li><li><code>store</code> + <code>store_ff</code>: flops or SRAM behind <code>USE_SRAM</code></li></ul></li></ul>
 <div class="scroll"><table><thead><tr><th>Triage tier</th><th>Tools</th><th>Time</th><th>Gives</th></tr></thead><tbody>
 <tr><td>0</td><td>Yosys, generic gates</td><td>seconds</td><td>Logic levels per endpoint vs the budget</td></tr>
 <tr><td>1</td><td>Yosys + ABC on a .lib, OpenSTA with the SDC</td><td>minutes</td><td>Slack per path, classified and clustered by register pair, with RTL source line</td></tr>
 </tbody></table></div>
 <ul><li>Both tiers have ideal clocks and no wires: they rank paths and compare before and after a fix.</li><li>They are not signoff.</li></ul>
-<h3><span class="n">10.3</span>Timing fix</h3><ul><li>One <code>timing-fixer</code> per cluster reproduces and baselines, hands CDC, IO and static paths back as constraint questions, tries fixes cheapest first (duplication, late signal last, precompute, one-hot, tree balancing.</li><li>A pipeline stage only if the latency REQ allows), proves each latency-keeping fix with <code>equiv_check.py</code>, and accepts only if the cluster improves, the global worst holds and area stays within +5%.</li><li>At most 3 candidates.</li></ul>
+<h3><span class="n">10.3</span>Timing fix</h3><ul><li>One <code>timing-fixer</code> per cluster:<ul><li>Reproduces and baselines.</li><li>Hands CDC, IO and static paths back as constraint questions.</li><li>Tries fixes cheapest first:<ul><li>Duplication</li><li>Late signal last</li><li>Precompute</li><li>One-hot</li><li>Tree balancing</li><li>A pipeline stage, only if the latency REQ allows</li></ul></li><li>Proves each latency-keeping fix with <code>equiv_check.py</code>.</li><li>Accepts only if:<ul><li>The cluster improves.</li><li>The global worst holds.</li><li>Area stays within +5%.</li></ul></li></ul></li><li>At most 3 candidates.</li></ul>
 </section>
 
 <section id="project">
@@ -335,8 +340,8 @@ reports/ledger.json       validation ledger
 
 <section id="limits">
 <h2><span class="n">12</span>Limits, evidence and open items</h2>
-<p class="lead">The checks are open-source and reproducible, but several are not signoff-grade, and holdout isolation rests on agent instructions alone.</p>
-<h3><span class="n">12.1</span>Evidence (RTL-BenchLS round trip, Claude Opus 5.5)</h3><ul><li>Specs written from benchmark RTL, rebuilt by a fresh agent from the spec alone, scored with <code>equiv_check.py</code>.</li></ul>
+<p class="lead">Limits:</p><ul><li>The checks are open-source and reproducible, but several are not signoff-grade.</li><li>Holdout isolation rests on agent instructions alone.</li></ul>
+<h3><span class="n">12.1</span>Evidence (RTL-BenchLS round trip, Claude Opus 5.5)</h3><ul><li>Method:<ul><li>Specs written from benchmark RTL.</li><li>RTL rebuilt by a fresh agent from the spec alone.</li><li>Scored with <code>equiv_check.py</code>.</li></ul></li></ul>
 <div class="scroll"><table><thead><tr><th>Run</th><th>Designs</th><th>Size</th><th>Prose spec</th><th>Structured spec</th></tr></thead><tbody>
 <tr><td>Pilot 1</td><td>11</td><td>23–106 lines</td><td>10/11</td><td>10/11</td></tr>
 <tr><td>Pilot 2</td><td>10</td><td>201–412 lines</td><td>10/10</td><td>10/10</td></tr>
@@ -347,11 +352,11 @@ reports/ledger.json       validation ledger
 <h3><span class="n">12.2</span>Limits</h3>
 <ul>
 <li>Timing triage has ideal clocks and no wires: it ranks paths, it does not sign off.</li>
-<li><code>equiv_check.py</code> starts registers at zero. BOUNDED is no difference within N cycles, not a proof. Wide multipliers and dividers time out.</li>
+<li><code>equiv_check.py</code> limits:<ul><li>It starts registers at zero.</li><li>BOUNDED is no difference within N cycles, not a proof.</li><li>Wide multipliers and dividers time out.</li></ul></li>
 <li>Holdout isolation is enforced by instructions. The ledger records results but cannot detect an agent that peeked.</li>
 <li>No UVM-capable simulator in cloud sessions: UVM templates are slang-clean but not simulated there.</li>
 <li>Cloud sessions start no LSP plugin, so navigation falls back to hw-tools.</li>
-<li>No place-and-route, GDS or FPGA flow.</li>
+<li>Not included:<ul><li>Place-and-route</li><li>GDS</li><li>FPGA flow</li></ul></li>
 </ul>
 <h3><span class="n">12.3</span>Open items</h3>
 <ol>
