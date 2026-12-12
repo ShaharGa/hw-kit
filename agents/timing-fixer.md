@@ -50,13 +50,10 @@ How you work:
    Follow the rtl-design rule files and `rtl_style_check.py`.
 5. **Prove behaviour.**
    - Latency kept: equivalence of old vs new module — Formality when
-     installed; otherwise Yosys (exit 0 = equivalent; tested), with the old
-     file saved as `old.sv` and `<m>` the module:
-     ```
-     yosys -q -p "read_verilog -sv old.sv; prep -top <m>; rename <m> gold; design -stash gold; read_verilog -sv new.sv; prep -top <m>; rename <m> gate; design -stash gate; design -copy-from gold -as gold gold; design -copy-from gate -as gate gate; equiv_make gold gate eq; hierarchy -top eq; equiv_simple -seq 5; equiv_induct -seq 5; equiv_status -assert"
-     ```
-     Add the package files and submodules to both reads as needed. Not proven
-     → revert.
+     installed; otherwise `python3 ~/.claude/skills/hw-flow/scripts/equiv_check.py
+     --top <m> --gold old.sv --gate new.sv [--extra <pkg/submodules>] --reset rst_n`.
+     `EQUIVALENT` or `BOUNDED` → keep; `NOT_EQUIVALENT` → revert; `TIMEOUT`
+     (wide multipliers) → fall back to the block regression.
    - Latency changed: run the block regression through `simctl.py regress`
      (logs only via `sim_summary.py`), and report `CONTRACT: changed` if ports,
      package types or cycle timing at an interface moved — DV must update the

@@ -54,12 +54,21 @@ Deliverable: survey report — each convention, how dominant, example files, con
 
 ## Phase 5 — Validate
 1. Regeneration test: 3 existing modules not used as examples. Give the agent
-   only their spec and ports, regenerate, compare with the checker plus an
-   `rtl-reviewer` pass.
-2. New-block test: one small block the user actually needs.
-3. Pass criteria: zero checker violations; every library cell reused, not
+   only their spec and ports, regenerate, compare with `equiv_check.py`
+   (behaviour), the checker (style) and an `rtl-reviewer` pass.
+2. Masked-block test (stricter than a style diff — it checks the agent
+   understands the code, not only its look): pick 10–20 `always` blocks,
+   `assign` groups and submodule instances from modules not used as examples;
+   replace each, one at a time, with `// [MASKED]`; a fresh agent restores it
+   using only the masked file, the house style and the catalog; check with
+   `equiv_check.py --gold <original> --gate <restored> --top <module>`.
+   Target: ≥ 90% `EQUIVALENT`/`BOUNDED`. Failures are mostly control (FSM,
+   handshake priority) or datapath constants — add the missing idiom to
+   `patterns.md`. (Method: RTL-BenchLS masked-content task, arXiv 2606.08976.)
+3. New-block test: one small block the user actually needs.
+4. Pass criteria: zero checker violations; every library cell reused, not
    rewritten; reviewer findings about logic only, not style.
-4. Each miss → patch rule or pattern, rerun.
+5. Each miss → patch rule or pattern, rerun.
 
 ## Phase 6 — Maintenance
 1. Regenerate `catalog.md` by script after merges.

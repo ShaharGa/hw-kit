@@ -113,6 +113,7 @@ design — see `references/slang-setup.md` § VS Code.
 | `cov_report.py --reqs R --req-cov FILES [--vl-cov DAT --rtl DIR] [--metric m=c/t] [--min m=pct]` | Coverage closure: per-REQ functional status (TESTED/PARTIAL/UNTESTED/FAILING) apart from line/branch/condition/toggle/FSM code coverage; exit 1 on holes |
 | `simctl.py [--sim vcs\|verilator] compile\|run\|regress\|waves\|trace` | One simulator interface: VCS (+Verdi FSDB/KDB, URG) or Verilator; regress merges coverage into `cov_report.py`; `trace` prints wave values as text (fsdbreport / VCD) |
 | `timing_triage.py tier0\|tier1 --top T [-f F] (--budget L \| --period PS ...) [--lib L --sdc S]` | Open-source timing triage, no DC/FC: tier0 = Yosys logic levels per endpoint (seconds), tier1 = Yosys+ABC on a .lib + OpenSTA (or `--report` an OpenSTA report); classifies DEPTH/FANOUT/CDC/IO, clusters by register pair, gives RTL `src`; ranks paths, not signoff |
+| `equiv_check.py --top T --gold F.. --gate F.. [--reset R] [--steps N]` | Formal equivalence with Yosys (miter + SAT induction; register names may differ): EQUIVALENT / NOT_EQUIVALENT at cycle N / BOUNDED / TIMEOUT. For rewrites, timing fixes, spec round-trip and masked-block checks |
 | `rtl_style_check.py [--tb] [--max-ops N] FILE.sv...` | House rules: body order, one signal per always_ff, max 4 operators per expression, wiring as concatenation/part-select (no constant shifts or constant masks), no one-line conditionals, declarations in one place, one per line, `logic` only, types in packages |
 
 **Code navigation: LSP first, MCP as fallback.**

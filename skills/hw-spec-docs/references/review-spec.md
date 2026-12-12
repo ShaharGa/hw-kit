@@ -18,6 +18,13 @@ question only the user can answer stops the flow and goes to the user.
 - [ ] MAS §B.4 decision table covers every PPA-setting choice (pipeline depth,
       shared vs replicated units, FSM encoding, storage type, registered
       ready/valid paths, gating), each with options, reason and parameter.
+- [ ] Behaviour is in tables and numbers, not prose: every FSM has a
+      state-transition table, every decode a truth table, every constant
+      (bit positions, widths, reset values, flag formulas) is stated exactly.
+- [ ] Blocks with datapath or FSM behaviour have a cycle-level Python
+      reference model (`model/<blk>_model.py`).
+- [ ] A spec derived from RTL has passed the round-trip check
+      (`equiv_check.py` → `EQUIVALENT` or `BOUNDED`).
 - [ ] Open questions have owners.
 
 ## Corner cases — each must have a stated answer, not an implication

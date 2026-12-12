@@ -57,6 +57,21 @@ and physical design. Write it so each of those readers can work from it alone.
    type, gating — with the options considered, the choice, the PPA reason and
    the parameter that selects it. The RTL designer implements decisions; a
    choice the table doesn't make goes back to the architect as a question.
+11. **Behaviour as tables and an executable model, not prose.** Prose is the
+   least exact way to pass a design to an RTL generator: regenerating RTL from
+   an LLM-written spec passes formal equivalence ~23% of the time from plain
+   prose, ~40% from table-structured text and ~52% from an executable model
+   (RTL-BenchLS, arXiv 2606.08976). So every MAS gives:
+   - each FSM as a state-transition table (state, condition, next state,
+     outputs) besides the diagram; each decode or mux select as a truth table;
+   - **every exact constant**: bit positions (CRC/LFSR taps, field offsets),
+     widths, reset values, which carry/flag formula — "certain bits are
+     XORed" is a defect, "bits 0, 5 and 12" is a spec;
+   - a cycle-level Python reference model (`docs/<blk>/model/<blk>_model.py`,
+     one `step(inputs) -> outputs` per clock) for any block with datapath or
+     FSM behaviour; DV drives it as the scoreboard's predictor.
+   Don't compress a spec to save tokens: shorter abstracts regenerate worse,
+   and the gap grows with design size.
 
 ## Where the document goes
 
@@ -86,6 +101,21 @@ When documenting existing RTL: extract ports, parameters, FSMs, clock/reset
 domains, and register decode mechanically; then mark every behavioural
 statement inferred from code as **[derived from RTL — confirm]**. A spec derived
 from code documents what it does, not what it should do — say so.
+
+**Round-trip check — proof the derived spec is complete.** A spec written from
+RTL is exact only if the RTL can be rebuilt from it:
+1. A fresh `rtl-designer` that has never seen the RTL gets only the spec (MAS,
+   tables, model) and writes the module with the same top and port names.
+2. Compare with `python3 ~/.claude/skills/hw-flow/scripts/equiv_check.py --top <top>
+   --gold <original files> --gate <regenerated files> [--reset rst_n]`.
+3. `EQUIVALENT` → the spec is complete. `NOT_EQUIVALENT` → the cycle it
+   reports points at the missing or vague statement (usually an exact
+   constant, a priority, or a reset value); fix the spec, not the
+   regenerated RTL, and repeat with a fresh designer. `BOUNDED` → no
+   difference within the bound; raise `--steps`. `TIMEOUT` → wide
+   multipliers/dividers; check those by simulation instead.
+Large blocks: run it per submodule. Use the same check to grade a spec
+written for new RTL once the first implementation exists.
 
 ## WaveDrom quick reference
 
